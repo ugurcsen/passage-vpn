@@ -114,7 +114,7 @@ export function getUserColumns({
         params.value ? (
           <Chip label={params.value as string} size="small" variant="outlined" color="info" />
         ) : (
-          <Typography variant="body2" color="text.secondary">\u2014</Typography>
+          <Typography variant="body2" color="text.secondary">—</Typography>
         ),
     },
     {
@@ -126,7 +126,7 @@ export function getUserColumns({
         params.value ? (
           <Chip label={params.value as string} size="small" variant="outlined" color="secondary" />
         ) : (
-          <Typography variant="body2" color="text.secondary">\u2014</Typography>
+          <Typography variant="body2" color="text.secondary">—</Typography>
         ),
     },
     {

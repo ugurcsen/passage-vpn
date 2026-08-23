@@ -211,7 +211,7 @@ export function UsersPage() {
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }} alignItems="center" flexWrap="wrap">
         <TextField
           size="small"
-          placeholder="Search username, name, email\u2026"
+          placeholder="Search username, name, email…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           sx={{ width: 320 }}

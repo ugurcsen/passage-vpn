@@ -175,7 +175,7 @@ export function CcdSettingsDialog({ target, onClose, onSaved }: CcdSettingsDialo
 
   return (
     <Dialog open={!!target} onClose={closeAndReset} maxWidth="sm" fullWidth>
-      <DialogTitle>CCD settings \u2014 {target?.username}</DialogTitle>
+      <DialogTitle>CCD settings — {target?.username}</DialogTitle>
       <DialogContent>
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>

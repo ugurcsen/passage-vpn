@@ -58,6 +58,6 @@ export const EMPTY_FORM: UserForm = {
 };
 
 export function formatDateTime(iso?: string) {
-  if (!iso) return "\u2014";
+  if (!iso) return "—";
   return new Date(iso).toLocaleString();
 }

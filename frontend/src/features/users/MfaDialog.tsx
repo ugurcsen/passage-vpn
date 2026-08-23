@@ -95,7 +95,7 @@ export function MfaDialog({
 
   return (
     <Dialog open={!!target} onClose={closeAndReset} maxWidth="sm" fullWidth>
-      <DialogTitle>Manage MFA \u2014 {target?.username}</DialogTitle>
+      <DialogTitle>Manage MFA — {target?.username}</DialogTitle>
       <DialogContent>
         {target?.mfaEnabled && !mfaSetup ? (
           <Stack spacing={2} sx={{ mt: 1 }}>
