@@ -8,6 +8,46 @@ Legend: `[x]` released, `[~]` partial.
 
 ---
 
+## v0.1.0-beta.29 — 2026-08-23
+
+Twenty-ninth **beta** milestone (SemVer pre-release): fixes a hard 500 on the
+admin audit log screen when the backend runs on the PostgreSQL profile, plus a
+cosmetic UI fix where raw Unicode escape sequences were rendered literally.
+No admin action required.
+
+### Audit logs: PostgreSQL parameter-type error (500)
+`GET /api/admin/audit-logs` failed on PostgreSQL with SQLSTATE `42P18`
+(`could not determine data type of parameter $6`). The repository query used
+the `(:param is null or col = :param)` pattern; when date filters were absent,
+Hibernate bound untyped NULLs that PostgreSQL cannot type-infer (SQLite's
+dynamic typing masked this before).
+
+### Fix
+- `AuditLogRepository` now extends `JpaSpecificationExecutor`; the nullable
+  JPQL search was removed in favour of dynamic Criteria predicates built only
+  for filters actually present (`AuditLogSpecifications`) — no nullable bind
+  parameters reach the JDBC driver, portable across SQLite and PostgreSQL.
+- "Newest first" ordering moved into the specification so every caller stays
+  consistent; pagination, filter semantics and the REST contract are unchanged.
+- New `AuditLogRepositorySearchTest` executes the specification against a real
+  database (filters, paging, ordering); `AuditLogServiceTest` updated.
+
+### UI: literal `\u2014` / `\u2026` shown on Users screens
+Unicode escape sequences only work inside JavaScript string literals; several
+places used them in raw JSX text or JSX attributes, so the Users page showed
+`\u2014` instead of an em dash.
+
+### Fix
+- Search placeholder, MFA dialog title, CCD settings dialog title and empty
+  table-cell placeholders in `features/users/` now use real characters
+  (`—`, `…`); normalized the remaining string-literal escape too.
+
+### Verified
+Backend: `./gradlew spotlessCheck test` green. Frontend: lint clean,
+`npm run build` green, Vitest 197/197 passed.
+
+---
+
 ## v0.1.0-beta.28 — 2026-08-21
 
 Twenty-eighth **beta** milestone (SemVer pre-release): makes DNS overrides
