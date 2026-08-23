@@ -8,6 +8,44 @@ Legend: `[x]` released, `[~]` partial.
 
 ---
 
+## v0.1.0-beta.30 — 2026-08-23
+
+Thirtieth **beta** milestone (SemVer pre-release): adds an informational
+update indicator to the live status page. The panel now reports when a newer
+release is published and links to it, while remaining strictly hands-off —
+it never pulls or applies updates itself; admins follow the documented manual
+upgrade steps.
+
+### Update indicator (informational)
+Release images previously had no reliable notion of their own version: every
+container reported the build-time fallback `0.1.0-SNAPSHOT`, making any
+"new version available" comparison impossible.
+
+### Added
+- Release pipeline injects the git tag into the backend image
+  (`APP_VERSION` build-arg → `PASSAGE_UPDATE_CURRENT_VERSION`); local/dev
+  builds fall back to the jar manifest and report status `UNKNOWN`.
+- New `UpdateCheckService`: compares the running version against the latest
+  GitHub release (`releases/latest`), with a 6-hour cache and a 5-minute
+  backoff after failed lookups so unauthenticated rate limits are never
+  approached; failures never surface as errors — the status degrades to
+  `UNKNOWN`.
+- `GET /api/admin/system/update` (admin-only) returns current/latest version,
+  status (`UPDATE_AVAILABLE` / `UP_TO_DATE` / `UNKNOWN`), release URL and
+  timestamps; `?force=true` bypasses the cache.
+- Live status page shows a warning chip and an info banner with the manual
+  upgrade command (`docker compose pull && docker compose up -d`) and a link
+  to the release notes; dev/SNAPSHOT deployments stay silent.
+- Configuration reference documents `PASSAGE_UPDATE_REPOSITORY` (override for
+  forks) and `PASSAGE_UPDATE_CURRENT_VERSION`.
+
+### Verified
+Backend: `./gradlew spotlessApply test build` green (new
+`UpdateCheckServiceTest`, controller test extended). Frontend: lint clean,
+`npm run build` green, Vitest 199/199 passed (update banner/chip cases).
+
+---
+
 ## v0.1.0-beta.29 — 2026-08-23
 
 Twenty-ninth **beta** milestone (SemVer pre-release): fixes a hard 500 on the
