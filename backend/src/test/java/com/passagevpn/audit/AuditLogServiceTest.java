@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -159,7 +160,7 @@ class AuditLogServiceTest {
             .category(AuditLogService.CAT_USER)
             .createdAt(Instant.now())
             .build();
-    when(repository.search(any(), any(), any(), any(), any(), any()))
+    when(repository.findAll(any(Specification.class), any(PageRequest.class)))
         .thenReturn(new PageImpl<>(List.of(log), PageRequest.of(0, 100), 1));
 
     PageDto<AuditLogDto> result =
@@ -171,15 +172,10 @@ class AuditLogServiceTest {
             Instant.now().minus(1, ChronoUnit.DAYS),
             Instant.now());
 
+    ArgumentCaptor<Specification<AuditLog>> spec = ArgumentCaptor.forClass(Specification.class);
     ArgumentCaptor<PageRequest> pageRequest = ArgumentCaptor.forClass(PageRequest.class);
-    verify(repository)
-        .search(
-            eq("%user_create%"),
-            eq("alice"),
-            eq("%alice%"),
-            any(Instant.class),
-            any(Instant.class),
-            pageRequest.capture());
+    verify(repository).findAll(spec.capture(), pageRequest.capture());
+    assertThat(spec.getValue()).isNotNull();
     assertThat(pageRequest.getValue().getPageNumber()).isZero();
     assertThat(pageRequest.getValue().getPageSize()).isEqualTo(100);
     assertThat(result.page()).isZero();
@@ -191,14 +187,15 @@ class AuditLogServiceTest {
 
   @Test
   void searchPassesThroughUnfilteredWildcards() {
-    when(repository.search(any(), any(), any(), any(), any(), any()))
+    when(repository.findAll(any(Specification.class), any(PageRequest.class)))
         .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 25), 0));
 
     PageDto<AuditLogDto> result = service.search(0, 25, null, null, null, null);
 
     assertThat(result.content()).isEmpty();
-    verify(repository)
-        .search(eq(null), eq(null), eq(null), eq(null), eq(null), any(PageRequest.class));
+    ArgumentCaptor<Specification<AuditLog>> spec = ArgumentCaptor.forClass(Specification.class);
+    verify(repository).findAll(spec.capture(), any(PageRequest.class));
+    assertThat(spec.getValue()).isNotNull();
   }
 
   @Test

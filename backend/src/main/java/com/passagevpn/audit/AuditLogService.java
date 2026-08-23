@@ -14,6 +14,7 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -117,16 +118,10 @@ public class AuditLogService {
       int page, int size, String action, String actor, Instant from, Instant to) {
     int safePage = Math.max(page, 0);
     int safeSize = Math.min(Math.max(size, 1), 100);
-    String actionPattern = wildcard(action);
-    String actorNamePattern = wildcard(actor);
-    Page<AuditLog> result =
-        repository.search(
-            actionPattern,
-            actor == null || actor.isBlank() ? null : actor.trim(),
-            actorNamePattern,
-            from,
-            to,
-            PageRequest.of(safePage, safeSize));
+    String actorId = actor == null || actor.isBlank() ? null : actor.trim();
+    Specification<AuditLog> spec =
+        AuditLogSpecifications.search(wildcard(action), actorId, wildcard(actor), from, to);
+    Page<AuditLog> result = repository.findAll(spec, PageRequest.of(safePage, safeSize));
     return PageDto.of(result.map(AuditLogDto::from));
   }
 
