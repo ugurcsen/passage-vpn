@@ -424,6 +424,10 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Backup: ZIP of config + PKI + DB snapshot; restore flow
 - [x] Backup import (upload + marker/zip-slip validation) + auto-restore prompt; exec-bit preserved on restore
 - [x] Maintenance: preflight checks (db, settings, daemon config, pki) + backend restart + daemon reload (Danger Zone)
+- [x] Update indicator (informational): `GET /api/admin/system/update` compares the running
+      version (build-injected `PASSAGE_UPDATE_CURRENT_VERSION` from the release tag, jar-manifest
+      fallback) against the latest GitHub release; 6h server-side cache, never fails hard;
+      StatusPage banner + chip with manual upgrade hint. The panel never self-updates.
 
 ### 4.6 Multi-node
 - [x] `openvpn_nodes` registry (name, mgmtHost, mgmtPortBase, adminIp, enabled) + admin CRUD + VPN Nodes page

@@ -18,8 +18,10 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   api,
   endpoints,
+  fetchUpdateStatus,
   type OpenVpnNode,
   type ServerStatus,
+  type UpdateStatus,
 } from "@/lib/api";
 import { useLiveStatus } from "@/hooks/useLiveStatus";
 
@@ -72,11 +74,20 @@ export function StatusPage() {
     queryFn: () => api<OpenVpnNode[]>(endpoints.nodes),
   });
 
+  // Update indicator: the backend caches its GitHub lookup for 6h; refetched on page visits.
+  const updateQuery = useQuery<UpdateStatus>({
+    queryKey: ["admin-update-status"],
+    queryFn: () => fetchUpdateStatus(),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+
   const nodeName = (nodeId: string | null | undefined): string =>
     nodeId == null ? "Local" : (nodes?.find((n) => n.id === nodeId)?.name ?? nodeId);
 
   const refreshAll = () => {
     void refetch();
+    void updateQuery.refetch();
   };
 
   return (
@@ -95,9 +106,38 @@ export function StatusPage() {
         </Alert>
       )}
 
+      {updateQuery.data?.status === "UPDATE_AVAILABLE" && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          Version <strong>{updateQuery.data.latestVersion}</strong> is available (running{" "}
+          {updateQuery.data.currentVersion}). Update manually from the host:{" "}
+          <Box component="code" sx={{ mx: 0.5 }}>
+            docker compose pull &amp;&amp; docker compose up -d
+          </Box>
+          {updateQuery.data.releaseUrl && (
+            <>
+              {" — "}
+              <a href={updateQuery.data.releaseUrl} target="_blank" rel="noreferrer">
+                Release notes
+              </a>
+            </>
+          )}
+        </Alert>
+      )}
+
       <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: "wrap", gap: 1 }}>
         <Chip label={data?.brand ?? "—"} variant="outlined" />
         <Chip label={`v${data?.version ?? "—"}`} variant="outlined" />
+        {updateQuery.data?.status === "UPDATE_AVAILABLE" && (
+          <Chip
+            size="small"
+            color="warning"
+            label={`${updateQuery.data.latestVersion} available`}
+            onClick={() => {
+              const url = updateQuery.data?.releaseUrl;
+              if (url) window.open(url, "_blank");
+            }}
+          />
+        )}
         {data && <Chip label={`Up ${formatUptime(data.uptimeSeconds)}`} variant="outlined" />}
         <Chip label={`${snapshot?.activeConnections ?? data?.activeConnections ?? 0} active connections`} variant="outlined" />
         <Chip

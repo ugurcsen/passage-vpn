@@ -1,14 +1,18 @@
 package com.passagevpn.api.admin;
 
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.passagevpn.monitor.SystemInfoService;
 import com.passagevpn.system.MaintenanceService;
+import com.passagevpn.system.UpdateCheckService;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,15 +24,18 @@ class SystemInfoAdminControllerTest {
 
   private SystemInfoService systemInfoService;
   private MaintenanceService maintenanceService;
+  private UpdateCheckService updateCheckService;
   private MockMvc mvc;
 
   @BeforeEach
   void setUp() {
     systemInfoService = mock(SystemInfoService.class);
     maintenanceService = mock(MaintenanceService.class);
+    updateCheckService = mock(UpdateCheckService.class);
     mvc =
         MockMvcBuilders.standaloneSetup(
-                new SystemInfoAdminController(systemInfoService, maintenanceService))
+                new SystemInfoAdminController(
+                    systemInfoService, maintenanceService, updateCheckService))
             .build();
   }
 
@@ -67,5 +74,25 @@ class SystemInfoAdminControllerTest {
         .andExpect(jsonPath("$.total").value(2))
         .andExpect(jsonPath("$.failed").isEmpty());
     verify(maintenanceService).reloadDaemons();
+  }
+
+  @Test
+  void updateStatusDelegatesToService() throws Exception {
+    when(updateCheckService.check(anyBoolean()))
+        .thenReturn(
+            new UpdateStatusDto(
+                "v0.1.0-beta.28",
+                "v0.1.0-beta.29",
+                UpdateStatusDto.STATUS_UPDATE_AVAILABLE,
+                "https://github.com/ugurcsen/passage-vpn/releases/tag/v0.1.0-beta.29",
+                Instant.parse("2026-08-20T10:00:00Z"),
+                Instant.parse("2026-08-23T04:20:00Z")));
+
+    mvc.perform(get("/api/admin/system/update"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.currentVersion").value("v0.1.0-beta.28"))
+        .andExpect(jsonPath("$.latestVersion").value("v0.1.0-beta.29"))
+        .andExpect(jsonPath("$.status").value("UPDATE_AVAILABLE"));
+    verify(updateCheckService).check(false);
   }
 }

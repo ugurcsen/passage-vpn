@@ -781,6 +781,33 @@ Issues (or re-issues) the mTLS client certificate the node's agent presents to t
 
 ---
 
+### `GET /api/admin/system/update`
+
+**Tags**: Admin - System
+
+Compares the running panel version against the latest published GitHub release. Informational only — the panel never applies updates; follow the manual upgrade steps in the installation guide. The backend caches the GitHub lookup for 6 hours; pass `?force=true` to bypass the cache.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| force | query | boolean | No | Bypass the cached lookup and query GitHub again |
+
+**Responses**: 200
+
+```json
+{
+  "currentVersion": "v0.1.0-beta.29",
+  "latestVersion": "v0.1.0-beta.30",
+  "status": "UPDATE_AVAILABLE",
+  "releaseUrl": "https://github.com/ugurcsen/passage-vpn/releases/tag/v0.1.0-beta.30",
+  "publishedAt": "2026-08-20T10:00:00Z",
+  "checkedAt": "2026-08-23T04:20:00Z"
+}
+```
+
+`status` is one of `UPDATE_AVAILABLE`, `UP_TO_DATE`, `UNKNOWN` (unknown when the running version is a dev/SNAPSHOT build or GitHub could not be reached).
+
+---
+
 ### `GET /api/admin/users`
 
 **Tags**: Admin - Users

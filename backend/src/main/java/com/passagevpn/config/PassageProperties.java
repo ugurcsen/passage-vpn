@@ -3,6 +3,7 @@ package com.passagevpn.config;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.validation.annotation.Validated;
 
 /** Top-level application configuration bound from {@code opnl.*} properties. */
@@ -15,12 +16,29 @@ public record PassageProperties(
     Jwt jwt,
     Auth auth,
     Cors cors,
-    OpenVpn openvpn) {
+    OpenVpn openvpn,
+    Update update) {
 
+  @ConstructorBinding
   public PassageProperties {
     if (cors == null) {
       cors = new Cors(null);
     }
+    if (update == null) {
+      update = new Update(null, null);
+    }
+  }
+
+  /** Convenience overload keeping existing callers valid; update checks use defaults. */
+  public PassageProperties(
+      String dataDir,
+      String brandName,
+      String internalToken,
+      Jwt jwt,
+      Auth auth,
+      Cors cors,
+      OpenVpn openvpn) {
+    this(dataDir, brandName, internalToken, jwt, auth, cors, openvpn, null);
   }
 
   public static final String DEFAULT_INTERNAL_TOKEN = "change-me-internal-token";
@@ -49,6 +67,17 @@ public record PassageProperties(
       public static Argon2 defaults() {
         return new Argon2(3, 65536, 4, 16, 32);
       }
+    }
+  }
+
+  /** Update-check configuration: where the panel looks for newer releases and what it runs. */
+  public record Update(String repository, String currentVersion) {
+
+    private static final String DEFAULT_REPOSITORY = "ugurcsen/passage-vpn";
+
+    /** GitHub {@code owner/repo} slug to query for the latest release; defaults to upstream. */
+    public String repoSlug() {
+      return repository == null || repository.isBlank() ? DEFAULT_REPOSITORY : repository.trim();
     }
   }
 

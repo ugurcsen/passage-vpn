@@ -16,11 +16,40 @@ const status = {
   ],
 };
 
+const updateUnknown = {
+  currentVersion: null,
+  latestVersion: null,
+  status: "UNKNOWN",
+  releaseUrl: null,
+  publishedAt: null,
+  checkedAt: "2026-08-23T04:20:00Z",
+};
+
+const updateAvailable = {
+  currentVersion: "v0.1.0-beta.28",
+  latestVersion: "v0.1.0-beta.29",
+  status: "UPDATE_AVAILABLE",
+  releaseUrl: "https://github.com/ugurcsen/passage-vpn/releases/tag/v0.1.0-beta.29",
+  publishedAt: "2026-08-20T10:00:00Z",
+  checkedAt: "2026-08-23T04:20:00Z",
+};
+
 function json(body: unknown) {
   return new Response(JSON.stringify(body), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+/** Routes /admin/system/update requests to an update payload; everything else gets `status`. */
+function stubFetch(updatePayload: unknown) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : (input as Request).url;
+      return Promise.resolve(json(url.includes("/update") ? updatePayload : status));
+    }),
+  );
 }
 
 function renderPage() {
@@ -37,10 +66,7 @@ function renderPage() {
 describe("StatusPage", () => {
   beforeEach(() => {
     localStorage.clear();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(json(status))),
-    );
+    stubFetch(updateUnknown);
   });
 
   afterEach(() => {
@@ -107,6 +133,27 @@ describe("StatusPage", () => {
     renderPage();
 
     expect(await screen.findByText("boom")).toBeInTheDocument();
+  });
+
+  it("shows an update banner and chip when a newer version is available", async () => {
+    stubFetch(updateAvailable);
+    renderPage();
+
+    expect(await screen.findByText(/is available \(running v0\.1\.0-beta\.28\)/)).toBeInTheDocument();
+    expect(screen.getByText("v0.1.0-beta.29 available")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Release notes" })).toHaveAttribute(
+      "href",
+      updateAvailable.releaseUrl,
+    );
+  });
+
+  it("shows no update banner when the panel is up to date", async () => {
+    stubFetch({ ...updateUnknown, status: "UP_TO_DATE" });
+    renderPage();
+
+    await screen.findByText("PassageVPN");
+    expect(screen.queryByText(/Update manually from the host/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/available$/)).not.toBeInTheDocument();
   });
 
 });

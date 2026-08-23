@@ -66,6 +66,11 @@ passage:
   brand-name: ${PASSAGE_BRAND_NAME:OpenVPN Panel}
   demo-mode: ${PASSAGE_DEMO_MODE:false}
   internal-token: ${PASSAGE_INTERNAL_TOKEN:change-me-internal-token}
+  # Update indicator (informational only; the panel never self-updates).
+  # current-version is injected into release images at build time via the Dockerfile.
+  update:
+    repository: ${PASSAGE_UPDATE_REPOSITORY:ugurcsen/passage-vpn}
+    current-version: ${PASSAGE_UPDATE_CURRENT_VERSION:}
   jwt:
     secret: ${PASSAGE_JWT_SECRET:}
     access-ttl-seconds: 900

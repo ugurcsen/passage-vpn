@@ -14,6 +14,10 @@ RUN --mount=type=cache,target=/root/.gradle/caches \
 
 # ---- Runtime stage: JRE + easy-rsa + openvpn (PKI authority) ----
 FROM eclipse-temurin:25-jre
+# Release tag baked into the image so the panel can report its own version
+# (consumed via passage.update.current-version; local builds fall back to "dev").
+ARG APP_VERSION=dev
+ENV PASSAGE_UPDATE_CURRENT_VERSION=${APP_VERSION}
 RUN apt-get update && apt-get install -y --no-install-recommends \
         easy-rsa \
         openvpn \

@@ -27,6 +27,15 @@ through `${VAR:-default}` substitutions for the rest.
 |---|---|---|
 | `PASSAGE_BRAND_NAME` | `PassageVPN` | Product name shown in the UI. |
 
+## Update indicator
+
+The panel shows a "new version available" hint on the live status page by comparing its own version against the latest GitHub release. It is informational only — the panel never applies updates itself.
+
+| Variable | Default | Description |
+|---|---|---|
+| `PASSAGE_UPDATE_CURRENT_VERSION` | `dev` (local builds) | Version of the running deployment. Injected automatically into release images at build time (`APP_VERSION` build-arg from the git tag). Local/dev builds fall back to the jar manifest and report status `UNKNOWN`. |
+| `PASSAGE_UPDATE_REPOSITORY` | `ugurcsen/passage-vpn` | GitHub `owner/repo` slug queried for the latest release (`releases/latest`). |
+
 ## Data & storage
 
 | Variable | Default | Description |

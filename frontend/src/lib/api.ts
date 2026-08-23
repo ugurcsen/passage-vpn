@@ -555,6 +555,17 @@ export interface ReloadResult {
   failed: number[];
 }
 
+/** Comparison of the running panel version against the latest published GitHub release.
+ *  Informational only; the panel never applies updates itself. */
+export interface UpdateStatus {
+  currentVersion: string | null;
+  latestVersion: string | null;
+  status: "UPDATE_AVAILABLE" | "UP_TO_DATE" | "UNKNOWN";
+  releaseUrl: string | null;
+  publishedAt: string | null;
+  checkedAt: string;
+}
+
 /** Uploads a backup archive; the server validates and stores it under the backups directory. */
 export function importBackup(file: File): Promise<BackupInfo> {
   const form = new FormData();
@@ -574,6 +585,11 @@ export function demoSeed(force = false): Promise<{ users: number }> {
 /** Runs the preflight safety checks before a restart or daemon reload. */
 export function runPreflight(): Promise<PreflightResult> {
   return api<PreflightResult>(`${endpoints.system}/preflight`, { method: "POST" });
+}
+
+/** Compares the running version against the latest GitHub release (cached server-side for 6h). */
+export function fetchUpdateStatus(force = false): Promise<UpdateStatus> {
+  return api<UpdateStatus>(`${endpoints.system}/update${force ? "?force=true" : ""}`);
 }
 
 /** Gracefully restarts the backend (container restart policy brings it back up). */
