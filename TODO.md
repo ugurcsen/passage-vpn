@@ -486,7 +486,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 ## Dependency maintenance & PostgreSQL cutover
 - [x] Frontend audit clean (Vitest 5 + coverage provider, `npm audit --audit-level=high`)
 - [x] OpenVPN 2.7.9-r0 and nginx 1.30.8-alpine runtime bumps
-- [x] CI: blocking npm audit, OWASP Dependency-Check, Trivy image scans, Dependabot
+- [x] CI: blocking npm audit, Trivy image scans, Dependabot
 - [x] Gradle 9.9.3, Spotless 8.12.0, JaCoCo 0.8.16, JJWT 0.13.0, Bouncy Castle 1.87
 - [x] PostgreSQL-only runtime (SQLite removed, Testcontainers integration tests)
 - [x] File-only backup archives + documented `pg_dump`/`pg_restore` runbook

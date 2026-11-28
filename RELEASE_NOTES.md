@@ -52,7 +52,7 @@ only after the existing data has been moved to PostgreSQL.
 - OpenVPN image pins `openvpn=2.7.9-r0`; frontend runtime pins
   `nginx=1.30.8-alpine`.
 - Dependabot is enabled; CI now treats `npm audit --audit-level=high` as
-  blocking and adds OWASP Dependency-Check plus Trivy image scans.
+  blocking and adds Trivy image scans.
 
 ### Documentation
 - New `docs/operations.md` covers file backups and `pg_dump` / `pg_restore`;
@@ -69,8 +69,8 @@ only after the existing data has been moved to PostgreSQL.
 - `docker compose config --quiet` (base and `--profile node`) valid;
   `docker compose build backend frontend openvpn` green. Image smoke checks:
   OpenVPN 2.7.9, nginx 1.30.8, Java 25.0.5.1.
-- OWASP/Trivy scans and the Postgres import dry-run were not executed locally;
-  the CI jobs are configured but first real results come from CI.
+- Trivy scans and the Postgres import dry-run were not executed locally; the
+  CI job is configured but first real results come from CI.
 
 ---
 

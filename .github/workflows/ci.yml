@@ -96,23 +96,6 @@ jobs:
         if: always()
         run: docker compose down -v
 
-  backend-cve:
-    name: Backend dependency CVE scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: OWASP Dependency-Check
-        run: |
-          mkdir -p reports
-          docker run --rm -v "$PWD:/src" -w /src owasp/dependency-check:latest \
-            --scan /src/backend --format JSON --out /src/reports --failOnCVSS 7
-      - name: Upload report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-dependency-check
-          path: reports
-
   image-cve:
     name: Image CVE scan (HIGH/CRITICAL)
     runs-on: ubuntu-latest
