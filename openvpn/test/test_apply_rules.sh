@@ -77,6 +77,42 @@ assert_contains "IPv6 MASQUERADE includes --comment" "$ip6tables_log" "--comment
 assert_contains "IPv6 MASQUERADE includes passage-nat" "$ip6tables_log" "passage-nat"
 assert_contains "IPv6 MASQUERADE includes -s fd00:1::/64" "$ip6tables_log" "-s fd00:1::/64"
 
+# Uplink autodetect: no PASSAGE_FIREWALL_IFACE -> use the default-route interface
+echo "=== apply-rules.sh uplink autodetect ==="
+cat > "$tmpdir/ip" <<'MOCK'
+#!/bin/bash
+if [[ "$*" == *"route show default"* ]]; then
+    echo "default via 172.21.0.1 dev eth1 "
+fi
+exit 0
+MOCK
+chmod +x "$tmpdir/ip"
+LOGA="$tmpdir/iptables-auto.log"
+: > "$LOGA"
+env -u PASSAGE_FIREWALL_IFACE \
+IPTABLES_LOG="$LOGA" \
+PASSAGE_VPN_POOL="10.8.0.0/24" \
+PASSAGE_NETWORK_MODE="nat" \
+PASSAGE_CONFIG_DIR="$tmpdir/config" \
+    PATH="$tmpdir:$PATH" \
+    bash "$OPENVPN_DIR/scripts/apply-rules.sh" 2>&1 || true
+assert_contains "autodetected uplink eth1 used for MASQUERADE" "$(cat "$LOGA")" "-o eth1"
+
+# No default route -> eth0 fallback
+cat > "$tmpdir/ip" <<'MOCK'
+#!/bin/bash
+exit 0
+MOCK
+: > "$LOGA"
+env -u PASSAGE_FIREWALL_IFACE \
+IPTABLES_LOG="$LOGA" \
+PASSAGE_VPN_POOL="10.8.0.0/24" \
+PASSAGE_NETWORK_MODE="nat" \
+PASSAGE_CONFIG_DIR="$tmpdir/config" \
+    PATH="$tmpdir:$PATH" \
+    bash "$OPENVPN_DIR/scripts/apply-rules.sh" 2>&1 || true
+assert_contains "falls back to eth0 without default route" "$(cat "$LOGA")" "-o eth0"
+
 # Cleanup
 rm -rf "$tmpdir"
 
