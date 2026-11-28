@@ -43,7 +43,7 @@ services:
       retries: 10
 
   openvpn:
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.31}
     restart: unless-stopped
     mem_limit: 256m
     cpus: 0.5
@@ -93,7 +93,7 @@ services:
       start_period: 20s
 
   backend:
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.31}
     restart: unless-stopped
     mem_limit: 1g
     cpus: 2.0
@@ -163,7 +163,7 @@ services:
       - "8080"
 
   frontend:
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/frontend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/frontend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.31}
     restart: unless-stopped
     mem_limit: 128m
     cpus: 0.25
@@ -188,7 +188,7 @@ services:
   #   docker compose --profile node up -d passage-node-openvpn passage-agent
   passage-node-openvpn:
     profiles: ["node"]
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.31}
     restart: unless-stopped
     mem_limit: 256m
     cpus: 0.5
@@ -234,7 +234,7 @@ services:
 
   passage-agent:
     profiles: ["node"]
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.31}
     restart: unless-stopped
     mem_limit: 512m
     cpus: 1.0
