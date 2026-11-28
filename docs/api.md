@@ -1263,14 +1263,6 @@ Exchanges the current refreshToken for a fresh accessToken/refreshToken pair. A 
 
 ---
 
-### `GET /api/public/brand`
-
-**Tags**: Public
-
-**Responses**: 200
-
----
-
 ### `GET /api/setup/server-config`
 
 **Tags**: Setup
@@ -1488,17 +1480,6 @@ Downloads the profile a token resolves to; serves the .ovpn file as an attachmen
 | `createdAt` | string | no |
 | `name` | string | no |
 | `sizeBytes` | integer | no |
-
----
-
-### BrandDto
-
-| Field | Type | Required |
-|---|---|---|
-| `footer` | string | no |
-| `logoUrl` | string | no |
-| `name` | string | no |
-| `primaryColor` | string | no |
 
 ---
 

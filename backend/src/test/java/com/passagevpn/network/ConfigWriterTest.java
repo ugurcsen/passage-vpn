@@ -40,7 +40,7 @@ class ConfigWriterTest {
             1195,
             1195);
     return new PassageProperties(
-        tempDir.toString(), "OpenVPN Panel", "token", jwt, auth, null, openvpn);
+        tempDir.toString(), "token", jwt, auth, null, openvpn);
   }
 
   @Test

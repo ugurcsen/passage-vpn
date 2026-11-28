@@ -443,7 +443,7 @@ public class BackupService {
             "createdAt",
             Instant.now().toString(),
             "brand",
-            properties.brandName(),
+            PassageProperties.BRAND_NAME,
             "db",
             sqlite ? "sqlite-snapshot" : "skipped");
     objectMapper.writeValue(staging.resolve(MANIFEST_FILE).toFile(), manifest);

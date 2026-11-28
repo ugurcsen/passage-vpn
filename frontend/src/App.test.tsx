@@ -44,9 +44,6 @@ function stubFetch() {
     "fetch",
     vi.fn().mockImplementation((url: string) => {
       if (url.startsWith("/api/auth/me")) return Promise.resolve(json(meBody(role)));
-      if (url.startsWith("/api/public/brand")) {
-        return Promise.resolve(json({ name: "PassageVPN", primaryColor: "#4f8cff", footer: "", logoUrl: null }));
-      }
       if (url.startsWith("/api/portal/profiles")) return Promise.resolve(json(profileTypes));
       if (url.startsWith("/api/admin/users")) return Promise.resolve(json([]));
       if (url.startsWith("/api/admin/groups")) return Promise.resolve(json([]));

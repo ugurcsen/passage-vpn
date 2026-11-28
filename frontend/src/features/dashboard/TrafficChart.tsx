@@ -1,4 +1,4 @@
-import { Box, Chip, Paper, Stack, Typography } from "@mui/material";
+import { Box, Chip, Paper, Stack, Typography, useTheme } from "@mui/material";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { formatRate, formatRateLabel, formatTime } from "./helpers";
 
@@ -13,6 +13,8 @@ export function TrafficChart({
   bytesInPerSec?: number | null;
   bytesOutPerSec?: number | null;
 }) {
+  const theme = useTheme();
+
   return (
     <Paper sx={{ p: 3 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2, flexWrap: "wrap" }}>
@@ -61,7 +63,7 @@ export function TrafficChart({
               {
                 data: history.map((p) => p.bytesOutPerSec),
                 label: "Download",
-                color: "#66bb6a",
+                color: theme.palette.success.main,
                 area: true,
                 baseline: "min",
                 showMark: false,
@@ -70,7 +72,7 @@ export function TrafficChart({
               {
                 data: history.map((p) => p.bytesInPerSec),
                 label: "Upload",
-                color: "#42a5f5",
+                color: theme.palette.primary.main,
                 area: true,
                 baseline: "min",
                 showMark: false,

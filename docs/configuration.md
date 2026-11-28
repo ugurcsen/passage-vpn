@@ -21,12 +21,6 @@ through `${VAR:-default}` substitutions for the rest.
 |---|---|---|---|
 | `PASSAGE_PROFILE` | `sqlite` | `sqlite` \| `postgres` \| `agent` | Active Spring profile. `sqlite` is the default portable backend (DB file in the shared volume); `postgres` runs against PostgreSQL — either the compose-managed `db` service (`docker-compose.postgres.yml`) or **any remote PostgreSQL server** via `PASSAGE_DB_URL` (see [PostgreSQL below](#postgresql-local-or-remote)); `agent` turns the instance into a lightweight node agent that registers/heartbeats to a central backend. |
 
-## Branding
-
-| Variable | Default | Description |
-|---|---|---|
-| `PASSAGE_BRAND_NAME` | `PassageVPN` | Product name shown in the UI. |
-
 ## Update indicator
 
 The panel shows a "new version available" hint on the live status page by comparing its own version against the latest GitHub release. It is informational only — the panel never applies updates itself.

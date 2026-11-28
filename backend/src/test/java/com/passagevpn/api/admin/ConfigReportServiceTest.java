@@ -50,7 +50,6 @@ class ConfigReportServiceTest {
             groupRepository,
             new PassageProperties(
                 "./data",
-                "OpenVPN Panel",
                 "secret",
                 null,
                 null,
@@ -94,7 +93,7 @@ class ConfigReportServiceTest {
 
     ConfigReportDto report = reportService.report();
 
-    assertThat(report.brand()).isEqualTo("OpenVPN Panel");
+    assertThat(report.brand()).isEqualTo("PassageVPN");
     assertThat(report.dbType()).isEqualTo("sqlite");
     assertThat(report.serverSettings()).containsEntry("network_mode", "nat");
     assertThat(report.daemons()).hasSize(2);

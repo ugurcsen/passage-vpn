@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class TotpService {
 
-  private static final String ISSUER = "OpenVPN Panel";
+  private static final String ISSUER = "PassageVPN";
   private static final int SECRET_BITS = 160;
 
   private final SecretGenerator secretGenerator = new DefaultSecretGenerator(SECRET_BITS);

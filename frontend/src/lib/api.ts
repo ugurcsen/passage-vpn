@@ -239,7 +239,6 @@ export const endpoints = {
   monitor: "/admin/monitor",
   auditLogs: "/admin/audit-logs",
   apiTokens: "/admin/api-tokens",
-  publicBrand: "/public/brand",
   configReport: "/admin/config-report",
   backups: "/admin/backups",
   demoSeed: "/admin/demo/seed",
@@ -462,14 +461,6 @@ export interface ApiToken {
 export interface ApiTokenCreated {
   token: ApiToken;
   rawToken: string;
-}
-
-/** Effective brand configuration resolved from settings (served anonymously). */
-export interface Brand {
-  name: string;
-  primaryColor: string;
-  footer: string;
-  logoUrl: string | null;
 }
 
 /** DNS override: an internal hostname answered authoritatively by the VPN resolver. */

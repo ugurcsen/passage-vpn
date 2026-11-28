@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Box, Button, CircularProgress, Paper, TextField, Typography } from "@mui/material";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
+import { BrandLogo } from "@/components/BrandLogo";
 
 /** Second step of login: TOTP verification code. */
 export function MfaLoginPage() {
@@ -36,6 +37,9 @@ export function MfaLoginPage() {
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", p: 2 }}>
       <Paper sx={{ p: 4, width: "100%", maxWidth: 400 }}>
+        <Box sx={{ width: 200, mb: 3 }}>
+          <BrandLogo />
+        </Box>
         <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
           Two-factor verification
         </Typography>

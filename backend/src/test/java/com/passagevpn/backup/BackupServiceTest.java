@@ -51,7 +51,6 @@ class BackupServiceTest {
     PassageProperties properties =
         new PassageProperties(
             tempDir.toString(),
-            "OpenVPN Panel",
             "secret",
             null,
             null,

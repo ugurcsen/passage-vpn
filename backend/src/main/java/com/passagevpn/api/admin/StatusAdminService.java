@@ -50,7 +50,7 @@ public class StatusAdminService {
     List<ServerStatusDto.DaemonStatus> daemons =
         daemonService.list().stream().map(d -> toDaemonStatus(d, configDir)).toList();
     return new ServerStatusDto(
-        properties.brandName(),
+        PassageProperties.BRAND_NAME,
         version(),
         ManagementFactory.getRuntimeMXBean().getUptime() / 1000,
         connectionRegistry.sessions().size(),

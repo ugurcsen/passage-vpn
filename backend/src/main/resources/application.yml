@@ -63,7 +63,6 @@ springdoc:
 
 passage:
   data-dir: ${PASSAGE_DATA_DIR:./data}
-  brand-name: ${PASSAGE_BRAND_NAME:OpenVPN Panel}
   demo-mode: ${PASSAGE_DEMO_MODE:false}
   internal-token: ${PASSAGE_INTERNAL_TOKEN:change-me-internal-token}
   # Update indicator (informational only; the panel never self-updates).

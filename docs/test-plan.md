@@ -62,7 +62,7 @@ Coverage (Gradle JaCoCo): **line 88.0 % · branch 73.3 % · method 88.3 % · cla
 |---|---|
 | `auth` / `security` | `AuthServiceTest`, `AuthControllerTest`, `PostAuthHookServiceTest`, `AuthProviderManagerTest`, `RateLimitFilterTest`, `ApiTokenAuthFilterTest`, `IpFailureTrackerTest`, `MfaEnrollEndpointSecurityTest`, `SecurityBootstrapCheckTest` |
 | `api/admin` | `UserAdmin{Controller,Service}Test`, `GroupAdmin*`, `CertAdmin*`, `AccessRuleAdmin*`, `DnsRecordAdmin*`, `ProfileAdmin*`, `DaemonAdmin*`, `ApiTokenAdmin*`, `BackupAdmin*`, `ConfigReportAdmin*`, `StatusAdmin*`, `DashboardAdmin*`, `SystemInfoAdmin*`, `NodeAdmin*`, `DemoAdmin*`, `SettingsAdmin*`, `ConnectionAdmin*` |
-| `api/portal` / `api` | `PortalAccountServiceTest`, `ShareControllerTest`, `PublicBrandControllerTest`, `SetupControllerSecurityTest` |
+| `api/portal` / `api` | `PortalAccountServiceTest`, `ShareControllerTest`, `SetupControllerSecurityTest` |
 | `pki` | `CertServiceTest`, `EasyRsaServiceTest`, `IndexParserTest` |
 | `network` / `ccd` | `ServerConfigGeneratorTest`, `DaemonServiceTest`, `ConfigWriterTest`, `CcdServiceTest`, `DnsmasqConfigServiceTest`, `ConnectionRegistryTest`, `NodeRegistryServiceTest`, `ScriptSyncTest` |
 | `access` / `dns` | `RuleEngineTest`, `AccessRuleServiceTest`, `CidrUtilTest`, `DomainResolverTest`, `DnsOverrideServiceTest`, `DnsScopeConflictServiceTest` |
@@ -70,7 +70,7 @@ Coverage (Gradle JaCoCo): **line 88.0 % · branch 73.3 % · method 88.3 % · cla
 | `monitor` | `MonitorServiceTest`, `MgmtClientTest`, `MgmtHandshakeTest`, `MgmtStatusTest`, `MgmtClientManagerTest`, `ConnectionLogServiceTest`, `TrafficAggregatorTest`, `WsAuthHandshakeInterceptorTest` |
 | `internal` | `InternalControllerTest`, `InternalNodeControllerTest`, `ClientCertReaderTest`, `InternalTlsServiceTest`, `InternalTlsBootstrapTest`, `TomcatTlsConfigTest` |
 | `node` | `AgentRegistrationServiceTest`, `AgentConfigSyncServiceTest`, `NodeConfigBundleServiceTest`, `AgentTlsTest` |
-| other | `SetupServiceTest`, `SettingsServiceTest`, `SettingValidatorTest`, `AuditLogServiceTest`, `BackupServiceTest`, `BrandServiceTest`, `SyslogServiceTest`, `MaintenanceServiceTest`, `DemoSeedServiceTest`, `GroupScopeTest`, `MigrationParityTest`, `GlobalExceptionHandlerTest`, `OpenApiConfigTest`, `OpnlVpnApplicationTests` |
+| other | `SetupServiceTest`, `SettingsServiceTest`, `SettingValidatorTest`, `AuditLogServiceTest`, `BackupServiceTest`, `SyslogServiceTest`, `MaintenanceServiceTest`, `DemoSeedServiceTest`, `GroupScopeTest`, `MigrationParityTest`, `GlobalExceptionHandlerTest`, `OpenApiConfigTest`, `OpnlVpnApplicationTests` |
 
 ### 4.2 Frontend — 31 test files, 169 tests
 
@@ -79,7 +79,7 @@ Coverage (Vitest v8 `--coverage`): **line 95.13 % · function 67.06 % · branch 
 | Area | Files |
 |---|---|
 | Core | `lib/api.test.ts` (refresh-on-401, single-flight, error mapping, token purge), `hooks/useAuth.test.tsx`, `hooks/useLiveStatus.test.tsx`, `App.test.tsx`, `components/AppLayout.test.tsx`, `components/ProfileCard.test.tsx` |
-| Pages | `LoginPage`, `MfaLoginPage`, `MfaEnrollPage`, `SetupWizardPage`, `DashboardPage`, `UsersPage`, `GroupsPage`, `CertsPage`, `AccessRulesPage`, `DnsOverridesPage`, `ProfilesPage`, `PortalPage`, `DaemonsPage`, `NodesPage`, `StatusPage`, `ConnectionLogsPage`, `SettingsPage`, `BrandingPage`, `ConfigReportPage`, `BackupsPage`, `MaintenancePage`, `AuditLogsPage`, `ApiTokensPage`, `AccountPage`, `PlaceholderPage` |
+| Pages | `LoginPage`, `MfaLoginPage`, `MfaEnrollPage`, `SetupWizardPage`, `DashboardPage`, `UsersPage`, `GroupsPage`, `CertsPage`, `AccessRulesPage`, `DnsOverridesPage`, `ProfilesPage`, `PortalPage`, `DaemonsPage`, `NodesPage`, `StatusPage`, `ConnectionLogsPage`, `SettingsPage`, `ConfigReportPage`, `BackupsPage`, `MaintenancePage`, `AuditLogsPage`, `ApiTokensPage`, `AccountPage`, `PlaceholderPage` |
 
 ## 5. Feature → test matrix
 
@@ -96,7 +96,7 @@ Coverage (Vitest v8 `--coverage`): **line 95.13 % · function 67.06 % · branch 
 | Access rules / iptables | `RuleEngineTest`, `AccessRuleServiceTest`, `CidrUtilTest`, `DomainResolverTest` | `AccessRulesPage` | E2E-37 … E2E-39, E2E-53 |
 | DNS overrides | `DnsOverrideServiceTest`, `DnsScopeConflictServiceTest` | `DnsOverridesPage` | E2E-40 … E2E-42 |
 | Monitoring (status, dashboard, traffic, ws) | `MonitorServiceTest`, `Mgmt*Test`, `ConnectionLogServiceTest`, `TrafficAggregatorTest` | `DashboardPage`, `StatusPage`, `ConnectionLogsPage`, `useLiveStatus` | E2E-43 … E2E-46 |
-| Ops (audit, backups, config report, daemons, maintenance, system) | `BackupServiceTest`, `ConfigReportServiceTest`, `StatusAdminServiceTest`, `DashboardAdminServiceTest`, `MaintenanceServiceTest`, `AuditLogServiceTest`, `DaemonServiceTest` | `BackupsPage`, `ConfigReportPage`, `DaemonsPage`, `MaintenancePage`, `AuditLogsPage`, `SettingsPage`, `BrandingPage` | E2E-47 … E2E-50 |
+| Ops (audit, backups, config report, daemons, maintenance, system) | `BackupServiceTest`, `ConfigReportServiceTest`, `StatusAdminServiceTest`, `DashboardAdminServiceTest`, `MaintenanceServiceTest`, `AuditLogServiceTest`, `DaemonServiceTest` | `BackupsPage`, `ConfigReportPage`, `DaemonsPage`, `MaintenancePage`, `AuditLogsPage`, `SettingsPage` | E2E-47 … E2E-49 |
 | Live VPN data-plane | `InternalControllerTest`, `ScriptSyncTest`, `ConnectionRegistryTest` | `StatusPage` | E2E-51 … E2E-53 |
 | Node agent (mTLS) | `InternalNodeControllerTest`, `AgentRegistrationServiceTest`, `AgentConfigSyncServiceTest`, `NodeConfigBundleServiceTest`, `AgentTlsTest` | `NodesPage` | E2E-54 (needs agent deployment) |
 | Backup/restore | `BackupServiceTest`, `BackupAdminControllerTest` | `BackupsPage` | E2E-49 |
@@ -354,11 +354,6 @@ Scenario fields: **ID · Purpose · Preconditions · Steps · Expected**.
 - Expected: archive created/listed/downloadable; restore round-trip covered by
   `BackupServiceTest` (restore on live staging is destructive → covered in CI/scratch).
 
-**E2E-50 · Branding** — `PASS`
-- Steps: `GET /api/public/brand`; `PUT /api/admin/settings/brand_name` → re-GET brand.
-- Expected: brand settings editable via settings keys; public endpoint reflects them;
-  login page shows the branded name.
-
 ### 6.12 Live VPN data-plane (real client)
 
 **E2E-51 · Real OpenVPN client handshake** — `PASS`
@@ -427,9 +422,6 @@ resolved or have an accepted-finding record. Expected runbook:
   GROUP/USER require it (`isScopeValid`).
 - **Share links** are public at `/share/{token}` (also `/api/portal/share/**`); the
   profile download API returns JSON `{filename, content}`, not a raw file.
-- **Branding** is stored as settings keys (`brand_name`, `brand_primary_color`,
-  `brand_footer`, `brand_logo_url`) via `PUT /api/admin/settings/{key}`, exposed at
-  `GET /api/public/brand`.
 - **Group-admin scope** verified in the UI too: a GROUP_ADMIN session shows only its own
   group's users in the Users grid.
 - **Rate limiter** returns 429 for bursts; UI poll 401s are avoided by proactive token

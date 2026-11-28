@@ -85,22 +85,6 @@ class SettingValidatorTest {
   }
 
   @Test
-  void acceptsValidBrandColors() {
-    assertThatCode(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#4f8cff"))
-        .doesNotThrowAnyException();
-  }
-
-  @Test
-  void rejectsInvalidBrandColors() {
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#fff"))
-        .isInstanceOf(ApiException.class);
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "red"))
-        .isInstanceOf(ApiException.class);
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#GGGGGG"))
-        .isInstanceOf(ApiException.class);
-  }
-
-  @Test
   void acceptsKnownPortalProfileTypes() {
     assertThatCode(
             () ->

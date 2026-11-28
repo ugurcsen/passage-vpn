@@ -136,7 +136,6 @@ Package root `com.passagevpn` (`backend/src/main/java/com/passage/vpn`):
 | `setup` | First-run wizard state machine (admin → VPN server → PKI → complete). |
 | `audit` | Audit log recording for every mutating operation. |
 | `backup` | Backup/restore archive generation. |
-| `brand` | Branding overrides (product name, colors, logo). |
 | `api`, `internal`, `api/portal` | HTTP surface: admin API, portal self-service, script-facing endpoints. |
 | `system` | Maintenance, smoke tests, demo/seed mode, application restarter. |
 | `common` | `ApiException`/`ApiError`, global exception handler, process runner, app metadata. |

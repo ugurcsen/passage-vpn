@@ -154,7 +154,6 @@ Full reference in `docs/configuration.md`; template in `.env.example`. Key ones:
 | `PASSAGE_INTERNAL_TOKEN` | Shared token guarding `/internal/**` (mandatory; placeholder rejected) |
 | `PASSAGE_OPENVPN_ADMIN_HOST` | VPN server admin hostname/IP (pushed to clients) |
 | `PASSAGE_DATA_DIR` | shared volume: PKI, CCD, configs, db |
-| `PASSAGE_BRAND_NAME` | default product name |
 | `PASSAGE_ADMIN_PASSWORD` | bootstrap admin password (wizard/seed) |
 
 ## Definition of Done

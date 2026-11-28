@@ -74,7 +74,6 @@ class MaintenanceServiceTest {
     PassageProperties properties =
         new PassageProperties(
             tempDir.toString(),
-            "OpenVPN Panel",
             "secret",
             null,
             null,

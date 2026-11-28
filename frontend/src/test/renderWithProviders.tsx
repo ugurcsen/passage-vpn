@@ -6,7 +6,6 @@ import { ThemeProvider } from "@mui/material/styles";
 import { darkTheme } from "@/theme";
 import { AuthProvider } from "@/hooks/AuthContext";
 import { ToastProvider } from "@/hooks/ToastContext";
-import { BrandProvider } from "@/hooks/BrandContext";
 
 function testQueryClient() {
   return new QueryClient({
@@ -19,8 +18,6 @@ export interface RenderOptions {
   initialEntries?: MemoryRouterProps["initialEntries"];
   /** Include AuthProvider wrapper. Default: false. */
   withAuth?: boolean;
-  /** Include BrandProvider wrapper. Default: false. */
-  withBrand?: boolean;
   /** Provide a custom QueryClient (otherwise a fresh one is created). */
   queryClient?: QueryClient;
 }
@@ -33,9 +30,6 @@ function buildWrapper(opts: RenderOptions) {
         <QueryClientProvider client={qc}>{children}</QueryClientProvider>
       </ThemeProvider>
     );
-    if (opts.withBrand) {
-      tree = <BrandProvider>{tree}</BrandProvider>;
-    }
     if (opts.withAuth) {
       tree = <AuthProvider>{tree}</AuthProvider>;
     }

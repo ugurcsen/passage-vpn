@@ -11,7 +11,6 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "passage")
 public record PassageProperties(
     String dataDir,
-    String brandName,
     String internalToken,
     Jwt jwt,
     Auth auth,
@@ -31,15 +30,12 @@ public record PassageProperties(
 
   /** Convenience overload keeping existing callers valid; update checks use defaults. */
   public PassageProperties(
-      String dataDir,
-      String brandName,
-      String internalToken,
-      Jwt jwt,
-      Auth auth,
-      Cors cors,
-      OpenVpn openvpn) {
-    this(dataDir, brandName, internalToken, jwt, auth, cors, openvpn, null);
+      String dataDir, String internalToken, Jwt jwt, Auth auth, Cors cors, OpenVpn openvpn) {
+    this(dataDir, internalToken, jwt, auth, cors, openvpn, null);
   }
+
+  /** The product identity is fixed; operator branding overrides are not supported. */
+  public static final String BRAND_NAME = "PassageVPN";
 
   public static final String DEFAULT_INTERNAL_TOKEN = "change-me-internal-token";
 

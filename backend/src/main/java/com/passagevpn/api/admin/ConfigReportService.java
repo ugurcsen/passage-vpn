@@ -73,7 +73,7 @@ public class ConfigReportService {
             certificateRepository.countByStatus(Certificate.Status.EXPIRED),
             certService.expiringSoon().size());
     return new ConfigReportDto(
-        properties.brandName(),
+        PassageProperties.BRAND_NAME,
         version(),
         Instant.now().toString(),
         dbType,

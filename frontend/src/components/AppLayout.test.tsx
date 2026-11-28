@@ -110,7 +110,6 @@ describe("AppLayout navigation by role", () => {
 
     expandGroup("System");
     present("Settings");
-    present("Branding");
     present("Config Report");
     present("Backups");
     present("Audit Log");
@@ -156,7 +155,6 @@ describe("AppLayout navigation by role", () => {
     absent("Groups");
     absent("Certificates");
     absent("Settings");
-    absent("Branding");
     absent("Backups");
     absent("VPN");
     absent("System");

@@ -418,8 +418,8 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] `docs/api.md` generation; API tokens for automation
 - [x] API tokens for automation
 
-### 4.5 Branding, backup, config report
-- [x] Brand settings (logo, name, footer, primary color) → theme via API
+### 4.5 Identity, backup, config report
+- [x] Fixed PassageVPN identity (palette, Overpass typography, logo/favicons); no operator overrides
 - [x] Configuration report (settings snapshot + PKI inventory + versions)
 - [x] Backup: ZIP of config + PKI + DB snapshot; restore flow
 - [x] Backup import (upload + marker/zip-slip validation) + auto-restore prompt; exec-bit preserved on restore

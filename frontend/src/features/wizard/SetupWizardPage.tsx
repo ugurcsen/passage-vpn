@@ -18,6 +18,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { api, endpoints } from "@/lib/api";
 import { useToast } from "@/hooks/useToast";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const STEPS = [
   { label: "Admin account", description: "Create the administrator account." },
@@ -138,6 +139,9 @@ export function SetupWizardPage() {
   return (
     <Box sx={{ maxWidth: 640, mx: "auto", mt: 6 }}>
       <Paper sx={{ p: 4 }}>
+        <Box sx={{ width: 200, mb: 3 }}>
+          <BrandLogo />
+        </Box>
         <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>
           Initial setup
         </Typography>

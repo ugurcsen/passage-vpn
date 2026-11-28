@@ -77,7 +77,7 @@ to auto-load it on first boot). Demo users use the password `demo-password-1`.
 | Access control | Rules per user/group/global (IP/subnet, protocol/port, group subnet, domain), full/split tunnel, DNS overrides with scoped access, dual-stack iptables/ip6tables enforcement |
 | Monitoring | Online users, traffic, session history, live dashboard, WebSocket push, multi-daemon status/kill |
 | Nodes | `openvpn_nodes` registry + VPN Nodes page; node-aware status/kill/monitoring; backend `agent` profile registers remote gateways via `/internal/node/*` |
-| Operations | Branding, config report, backup/restore, audit log, demo/seed mode, PostgreSQL profile (`PASSAGE_PROFILE=postgres`) |
+| Operations | Official PassageVPN identity, config report, backup/restore, audit log, demo/seed mode, PostgreSQL profile (`PASSAGE_PROFILE=postgres`) |
 
 ## Documentation
 

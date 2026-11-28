@@ -35,7 +35,7 @@ class ConfigReportAdminControllerTest {
     when(configReportService.report())
         .thenReturn(
             new ConfigReportDto(
-                "OpenVPN Panel",
+                "PassageVPN",
                 "0.1.0",
                 Instant.now().toString(),
                 "sqlite",
@@ -48,7 +48,7 @@ class ConfigReportAdminControllerTest {
 
     mvc.perform(get("/api/admin/config-report"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.brand").value("OpenVPN Panel"))
+        .andExpect(jsonPath("$.brand").value("PassageVPN"))
         .andExpect(jsonPath("$.dbType").value("sqlite"))
         .andExpect(jsonPath("$.serverSettings.network_mode").value("nat"))
         .andExpect(jsonPath("$.daemons[0].name").value("Primary"))

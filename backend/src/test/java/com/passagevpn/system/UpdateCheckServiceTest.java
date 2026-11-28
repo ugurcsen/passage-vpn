@@ -41,7 +41,6 @@ class UpdateCheckServiceTest {
     return new UpdateCheckService(
         new PassageProperties(
             "./data",
-            "OpenVPN Panel",
             "secret-token",
             null,
             null,

@@ -17,6 +17,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { apiPublic, copyToClipboard, endpoints, type MfaSetup } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
+import { BrandLogo } from "@/components/BrandLogo";
 
 /** Forced MFA enrollment shown after login when the account has no TOTP yet. */
 export function MfaEnrollPage() {
@@ -81,6 +82,9 @@ export function MfaEnrollPage() {
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", p: 2 }}>
       <Paper sx={{ p: 4, width: "100%", maxWidth: 440 }}>
+        <Box sx={{ width: 200, mb: 3 }}>
+          <BrandLogo />
+        </Box>
         <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
           Set up two-factor authentication
         </Typography>
