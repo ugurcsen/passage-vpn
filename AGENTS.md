@@ -7,8 +7,8 @@ Guidance for AI agents and human developers working on this repository.
 A production-ready OpenVPN management panel replicating OpenVPN Access Server
 features, built on open source components:
 
-- **Backend**: Java 25, Spring Boot 3.5, Gradle (Kotlin DSL), JPA + Hibernate, SQLite (WAL) with a portable-to-PostgreSQL path
-- **Frontend**: React 18 + TypeScript, Vite, MUI v6 (Material), TanStack Query, React Hook Form + Zod
+- **Backend**: Java 25, Spring Boot 4.2, Gradle (Kotlin DSL), JPA + Hibernate, PostgreSQL
+- **Frontend**: React 19 + TypeScript, Vite, MUI v7 (Material), TanStack Query, React Hook Form + Zod
 - **VPN core**: OpenVPN Community Edition 2.7 + Easy-RSA 3.1 + OpenVPN Management Interface
 - **Deploy**: Docker Compose, Makefile, `install.sh`
 
@@ -82,10 +82,10 @@ npm run test
 - Package root: `com.passagevpn`. Subpackages: `config`, `security`, `auth`, `user`,
   `pki`, `profile`, `access`, `network`, `ccd`, `monitor`, `node`, `audit`,
   `backup`, `api`, `internal`, `common`.
-- Entities in JPA; prefer JPQL/Criteria over native SQL so PostgreSQL migration stays trivial.
-- SQLite-specific SQL is forbidden in repositories; use portable JPQL only.
+- Entities in JPA; prefer JPQL/Criteria over native SQL to stay portable across
+  supported Hibernate dialects.
 - Settings (per-user/group/server) stored as JSON strings in TEXT columns via a
-  Jackson `JsonNode`/Map attribute converter — never as SQLite `JSON` type.
+  Jackson `JsonNode`/Map attribute converter.
 - Error handling: `ApiException` (common) with `ApiError` DTO → `@RestControllerAdvice`.
 - Validation via `jakarta.validation` annotations on DTOs.
 - Service layer is transactional and thin; controllers only map HTTP ↔ service.
@@ -102,7 +102,7 @@ npm run test
 ### Frontend
 
 - Feature-folder structure under `frontend/src/features/<feature>/`.
-- MUI v6; theme with dark mode **default** (light available). Access Server–style.
+- MUI v7; theme with dark mode **default** (light available). Access Server–style.
 - Server state via TanStack Query (`@tanstack/react-query`); forms via React Hook Form + Zod.
 - Tables for user/list views use `@mui/x-data-grid`.
 - Toast notifications via a small wrapper around MUI Snackbar; confirmations via MUI Dialog.
@@ -128,7 +128,7 @@ npm run test
 ### Testing
 
 - Backend: JUnit 5 + Mockito. Integration tests with Spring Boot test slices; DB tests
-  against a temp SQLite file. Keep tests hermetic (no docker required).
+  use Testcontainers PostgreSQL and need a Docker daemon.
 - Frontend: Vitest + React Testing Library for components/hooks.
 - Before finishing a task run: `make test`.
 
@@ -147,14 +147,13 @@ Full reference in `docs/configuration.md`; template in `.env.example`. Key ones:
 
 | Variable | Purpose |
 |---|---|
-| `PASSAGE_DB_URL` / `PASSAGE_DB_USER` / `PASSAGE_DB_PASSWORD` | JDBC connection (SQLite file URL by default) |
+| `PASSAGE_DB_URL` / `PASSAGE_DB_USER` / `PASSAGE_DB_PASSWORD` | PostgreSQL JDBC connection (`jdbc:postgresql://db:5432/passage` by default) |
 | `PASSAGE_JWT_SECRET` | JWT signing secret (min 32 bytes) |
 | `PASSAGE_OPENVPN_MGMT_HOST` / `PASSAGE_OPENVPN_MGMT_PORT` | Management interface endpoint |
 | `PASSAGE_OPENVPN_MGMT_PASSWORD` | Management interface password (mandatory; backend refuses to start without it) |
 | `PASSAGE_INTERNAL_TOKEN` | Shared token guarding `/internal/**` (mandatory; placeholder rejected) |
 | `PASSAGE_OPENVPN_ADMIN_HOST` | VPN server admin hostname/IP (pushed to clients) |
 | `PASSAGE_DATA_DIR` | shared volume: PKI, CCD, configs, db |
-| `PASSAGE_BRAND_NAME` | default product name |
 | `PASSAGE_ADMIN_PASSWORD` | bootstrap admin password (wizard/seed) |
 
 ## Definition of Done

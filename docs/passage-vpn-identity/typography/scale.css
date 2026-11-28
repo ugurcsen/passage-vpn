@@ -1,0 +1,17 @@
+/* PassageVPN type scale. Load fonts.css (local) or the Google Fonts link first. */
+:root{
+  --pv-font-display:'Overpass',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --pv-font-sans:'Overpass',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --pv-font-mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.pv-display{font-family:var(--pv-font-display);font-weight:800;font-size:56px;line-height:64px;letter-spacing:-0.02em;}
+.pv-h1{font-family:var(--pv-font-display);font-weight:700;font-size:40px;line-height:48px;letter-spacing:-0.02em;}
+.pv-h2{font-family:var(--pv-font-display);font-weight:700;font-size:32px;line-height:40px;letter-spacing:-0.01em;}
+.pv-h3{font-family:var(--pv-font-sans);font-weight:650;font-size:24px;line-height:32px;letter-spacing:0;}
+.pv-h4{font-family:var(--pv-font-sans);font-weight:600;font-size:20px;line-height:28px;letter-spacing:0;}
+.pv-body-lg{font-family:var(--pv-font-sans);font-weight:400;font-size:18px;line-height:28px;letter-spacing:0;}
+.pv-body{font-family:var(--pv-font-sans);font-weight:400;font-size:16px;line-height:24px;letter-spacing:0;}
+.pv-small{font-family:var(--pv-font-sans);font-weight:400;font-size:14px;line-height:20px;letter-spacing:0;}
+.pv-caption{font-family:var(--pv-font-sans);font-weight:600;font-size:12px;line-height:16px;letter-spacing:0.06em;text-transform:uppercase;}
+.pv-overline{font-family:var(--pv-font-display);font-weight:700;font-size:13px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;}
+.pv-code{font-family:var(--pv-font-mono);font-weight:400;font-size:14px;line-height:20px;letter-spacing:0;}

@@ -44,10 +44,8 @@ class AuthProviderManagerTest {
 
   @Test
   void rejectsUnknownProviderAtStartup() {
-    assertThatThrownBy(
-            () ->
-                new AuthProviderManager(
-                    propertiesWith("kerberos"), List.of(local, ldap, radius, saml)))
+    assertThatThrownBy(() ->
+            new AuthProviderManager(propertiesWith("kerberos"), List.of(local, ldap, radius, saml)))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("kerberos");
   }

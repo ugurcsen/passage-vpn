@@ -9,25 +9,8 @@ BACKEND_DIR  := backend
 FRONTEND_DIR := frontend
 ENV_FILE     := .env
 
-# PostgreSQL handling (same logic as install.sh --profile=postgres):
-#  - PASSAGE_PROFILE=postgres with a REMOTE PASSAGE_DB_URL in .env runs a plain compose
-#    project (the base docker-compose.yml passes the PASSAGE_* variables through).
-#  - PASSAGE_PROFILE=postgres with an empty/default URL targets the compose-managed 'db'
-#    service, so the override file (which also wires up depends_on) is required.
-POSTGRES_PROFILE := $(shell grep -q '^PASSAGE_PROFILE=postgres' $(ENV_FILE) 2>/dev/null && echo yes)
-DB_URL           := $(shell grep '^PASSAGE_DB_URL=' $(ENV_FILE) 2>/dev/null | head -1 | cut -d= -f2-)
-ifeq ($(POSTGRES_PROFILE),yes)
-ifeq ($(DB_URL),)
-COMPOSE_ARGS := -f docker-compose.yml -f docker-compose.postgres.yml
-else ifneq ($(findstring jdbc:postgresql://db:,$(DB_URL)),)
-COMPOSE_ARGS := -f docker-compose.yml -f docker-compose.postgres.yml
-else
-COMPOSE_ARGS := -f docker-compose.yml
-endif
-else
-COMPOSE_ARGS := -f docker-compose.yml
-endif
-COMPOSE_CMD  := $(COMPOSE) $(COMPOSE_ARGS)
+# PostgreSQL is the default and is defined in docker-compose.yml.
+COMPOSE_CMD := $(COMPOSE)
 
 .PHONY: help up down build logs ps restart \
         backend-dev frontend-dev \
@@ -156,7 +139,7 @@ release: ## Build deploy-only tarball release/passage-vpn-<git-tag>.tar.gz (requ
 	@tag="$$(git describe --tags --exact-match 2>/dev/null)" || { echo "error: no git tag on HEAD — tag the commit first"; exit 1; }; \
 	rm -rf release; \
 	mkdir -p "release/passage-vpn-$$tag"; \
-	cp docker-compose.yml docker-compose.postgres.yml .env.example install.sh "release/passage-vpn-$$tag/"; \
+	cp docker-compose.yml .env.example install.sh "release/passage-vpn-$$tag/"; \
 	cp docs/installation.md "release/passage-vpn-$$tag/README.md"; \
 	cd release && tar -czf "passage-vpn-$$tag.tar.gz" "passage-vpn-$$tag"; \
 	echo "Wrote release/passage-vpn-$$tag.tar.gz (deploy-only files, no source)"

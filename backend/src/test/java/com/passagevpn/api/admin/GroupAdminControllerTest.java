@@ -80,16 +80,13 @@ class GroupAdminControllerTest {
         .thenThrow(
             ApiException.conflict("group_name_taken", "A group with this name already exists"));
 
-    assertThatThrownBy(
-            () ->
-                controller.create(
-                    authentication, new GroupCreateRequest("Engineering", null, null)))
+    assertThatThrownBy(() ->
+            controller.create(authentication, new GroupCreateRequest("Engineering", null, null)))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
-              assertThat(((ApiException) e).getCode()).isEqualTo("group_name_taken");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
+          assertThat(((ApiException) e).getCode()).isEqualTo("group_name_taken");
+        });
   }
 
   @Test
@@ -111,11 +108,10 @@ class GroupAdminControllerTest {
     assertThatThrownBy(
             () -> controller.update(authentication, "g9", new GroupUpdateRequest("x", null)))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-              assertThat(((ApiException) e).getCode()).isEqualTo("forbidden");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+          assertThat(((ApiException) e).getCode()).isEqualTo("forbidden");
+        });
   }
 
   @Test
@@ -135,11 +131,10 @@ class GroupAdminControllerTest {
 
     assertThatThrownBy(() -> controller.delete(authentication, "g1"))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-              assertThat(((ApiException) e).getCode()).isEqualTo("cannot_delete_root");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+          assertThat(((ApiException) e).getCode()).isEqualTo("cannot_delete_root");
+        });
   }
 
   @Test
@@ -250,11 +245,10 @@ class GroupAdminControllerTest {
 
     assertThatThrownBy(() -> controller.members(authentication, "ghost"))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
-              assertThat(((ApiException) e).getCode()).isEqualTo("group_not_found");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+          assertThat(((ApiException) e).getCode()).isEqualTo("group_not_found");
+        });
   }
 
   @Test
@@ -263,11 +257,10 @@ class GroupAdminControllerTest {
 
     assertThatThrownBy(() -> controller.list(authentication))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
+        });
     verify(groupAdminService, org.mockito.Mockito.never()).listGroups(any());
   }
 }

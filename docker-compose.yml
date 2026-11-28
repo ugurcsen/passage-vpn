@@ -1,6 +1,25 @@
 name: passage
 
 services:
+  # --- PostgreSQL (the only supported database) ---
+  db:
+    image: postgres:16-alpine
+    container_name: passage-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PASSAGE_DB_NAME:-passage}
+      POSTGRES_USER: ${PASSAGE_DB_USER:-passage}
+      POSTGRES_PASSWORD: ${PASSAGE_DB_PASSWORD:-passage}
+    volumes:
+      - passage-postgres:/var/lib/postgresql/data
+    networks:
+      - passage-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PASSAGE_DB_USER:-passage} -d ${PASSAGE_DB_NAME:-passage}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # --- OpenVPN daemon(s) + management interface ---
   openvpn:
     build: ./openvpn
@@ -59,7 +78,10 @@ services:
       - .env
     environment:
       PASSAGE_DATA_DIR: /var/lib/passage
-      PASSAGE_DB_URL: ${PASSAGE_DB_URL:-jdbc:sqlite:/var/lib/passage/passage.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=on}
+      PASSAGE_PROFILE: postgres
+      PASSAGE_DB_URL: ${PASSAGE_DB_URL:-jdbc:postgresql://db:5432/${PASSAGE_DB_NAME:-passage}}
+      PASSAGE_DB_USER: ${PASSAGE_DB_USER:-passage}
+      PASSAGE_DB_PASSWORD: ${PASSAGE_DB_PASSWORD:-passage}
       PASSAGE_PKI_DIR: /etc/passage/pki/run
       PASSAGE_CCD_DIR: /etc/passage/ccd
       PASSAGE_CONFIG_DIR: /etc/passage/config
@@ -82,7 +104,10 @@ services:
       - passage-config:/etc/passage/config
       - passage-logs:/var/log/passage
     depends_on:
-      - openvpn
+      openvpn:
+        condition: service_started
+      db:
+        condition: service_healthy
     networks:
       - passage-net
 
@@ -228,6 +253,7 @@ networks:
     # ("invalid pool request: Pool overlaps with other one on this address space").
 
 volumes:
+  passage-postgres:
   passage-data:
   passage-pki:
   passage-ccd:

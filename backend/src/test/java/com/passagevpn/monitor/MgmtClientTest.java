@@ -20,25 +20,24 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine(); // expect "status 3"
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  w.write("TITLE,OpenVPN 2.6.12 x86_64 [DCO] built on ...\n");
-                  w.write(
-                      "CLIENT_LIST,alice,203.0.113.5:51920,10.8.0.2,,1024,2048,1712800000,10:00:00,alice,3,1,AES-256-GCM\n");
-                  w.write("END\n");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine(); // expect "status 3"
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              w.write("TITLE,OpenVPN 2.6.12 x86_64 [DCO] built on ...\n");
+              w.write(
+                  "CLIENT_LIST,alice,203.0.113.5:51920,10.8.0.2,,1024,2048,1712800000,10:00:00,alice,3,1,AES-256-GCM\n");
+              w.write("END\n");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -61,26 +60,25 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine(); // expect "status 3"
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  w.write(
-                      "TITLE\tOpenVPN 2.7.5 x86_64-alpine-linux-musl [SSL (OpenSSL)] built on ...\n");
-                  w.write(
-                      "CLIENT_LIST\tadmin\t31.223.13.8:27961\t10.8.0.2\t\t148702\t179132\t2026-08-11 08:28:23\t1786436903\tadmin\t0\t0\tAES-256-GCM\n");
-                  w.write("END\n");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine(); // expect "status 3"
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              w.write(
+                  "TITLE\tOpenVPN 2.7.5 x86_64-alpine-linux-musl [SSL (OpenSSL)] built on ...\n");
+              w.write(
+                  "CLIENT_LIST\tadmin\t31.223.13.8:27961\t10.8.0.2\t\t148702\t179132\t2026-08-11 08:28:23\t1786436903\tadmin\t0\t0\tAES-256-GCM\n");
+              w.write("END\n");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -104,26 +102,25 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  String command = r.readLine();
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  if ("kill alice".equals(command)) {
-                    w.write("SUCCESS: common name 'alice' found, client disconnected\n");
-                  } else {
-                    w.write("ERROR: common name 'alice' not found\n");
-                  }
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              String command = r.readLine();
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              if ("kill alice".equals(command)) {
+                w.write("SUCCESS: common name 'alice' found, client disconnected\n");
+              } else {
+                w.write("ERROR: common name 'alice' not found\n");
+              }
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -138,22 +135,21 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine();
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  w.write("ERROR: common name 'ghost' not found\n");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine();
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              w.write("ERROR: common name 'ghost' not found\n");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -168,26 +164,25 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  String command = r.readLine();
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  if ("signal SIGHUP".equals(command)) {
-                    w.write("SUCCESS: signal SIGHUP sent\n");
-                  } else {
-                    w.write("ERROR: unknown command\n");
-                  }
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              String command = r.readLine();
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              if ("signal SIGHUP".equals(command)) {
+                w.write("SUCCESS: signal SIGHUP sent\n");
+              } else {
+                w.write("ERROR: unknown command\n");
+              }
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -202,22 +197,21 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine();
-                  BufferedWriter w =
-                      new BufferedWriter(
-                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                  w.write("ERROR: signal SIGHUP failed\n");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine();
+              BufferedWriter w =
+                  new BufferedWriter(
+                      new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+              w.write("ERROR: signal SIGHUP failed\n");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -247,18 +241,17 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine(); // expect "status 3"
-                  // Simulate a daemon restart: close the connection without a reply.
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine(); // expect "status 3"
+              // Simulate a daemon restart: close the connection without a reply.
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);
@@ -275,18 +268,17 @@ class MgmtClientTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       int port = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedReader r =
-                      new BufferedReader(
-                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                  r.readLine(); // expect "kill ..."
-                  // Daemon restarts without replying.
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedReader r =
+                  new BufferedReader(
+                      new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+              r.readLine(); // expect "kill ..."
+              // Daemon restarts without replying.
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", port, 0);

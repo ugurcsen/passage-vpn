@@ -29,7 +29,6 @@ public class ConfigReportService {
   private final UserRepository userRepository;
   private final GroupRepository groupRepository;
   private final PassageProperties properties;
-  private final Environment environment;
 
   public ConfigReportService(
       SettingsService settingsService,
@@ -47,23 +46,20 @@ public class ConfigReportService {
     this.userRepository = userRepository;
     this.groupRepository = groupRepository;
     this.properties = properties;
-    this.environment = environment;
   }
 
   @Transactional(readOnly = true)
   public ConfigReportDto report() {
-    String dbUrl = environment.getProperty("spring.datasource.url", "");
-    String dbType = dbUrl.startsWith("jdbc:sqlite:") ? "sqlite" : "postgresql";
+    String dbType = "postgresql";
     List<ConfigReportDto.DaemonSummary> daemons =
         daemonService.list().stream()
-            .map(
-                d ->
-                    new ConfigReportDto.DaemonSummary(
-                        d.getDaemonIndex(),
-                        d.getName(),
-                        d.getPort(),
-                        d.getProto().name().toLowerCase(),
-                        d.isEnabled()))
+            .map(d ->
+                new ConfigReportDto.DaemonSummary(
+                    d.getDaemonIndex(),
+                    d.getName(),
+                    d.getPort(),
+                    d.getProto().name().toLowerCase(),
+                    d.isEnabled()))
             .toList();
     ConfigReportDto.PkiInventory pki =
         new ConfigReportDto.PkiInventory(
@@ -73,7 +69,7 @@ public class ConfigReportService {
             certificateRepository.countByStatus(Certificate.Status.EXPIRED),
             certService.expiringSoon().size());
     return new ConfigReportDto(
-        properties.brandName(),
+        PassageProperties.BRAND_NAME,
         version(),
         Instant.now().toString(),
         dbType,

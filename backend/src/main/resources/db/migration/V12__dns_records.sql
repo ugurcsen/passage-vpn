@@ -4,6 +4,7 @@
 -- GLOBAL records apply to all clients; GROUP/USER-scoped records are resolved
 -- for everyone over the shared resolver but only the target scope may reach the
 -- address (enforced per-client by RuleEngine scope denies).
+-- PostgreSQL variant: BOOLEAN defaults use TRUE/FALSE literals.
 
 CREATE TABLE dns_records (
   id TEXT PRIMARY KEY,
@@ -11,7 +12,7 @@ CREATE TABLE dns_records (
   ipv4 TEXT NOT NULL,
   scope TEXT NOT NULL DEFAULT 'GLOBAL',
   scope_id TEXT,
-  enabled BOOLEAN NOT NULL DEFAULT 1,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMP NOT NULL
 );
 

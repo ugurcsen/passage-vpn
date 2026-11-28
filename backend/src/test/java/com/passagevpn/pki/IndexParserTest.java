@@ -12,10 +12,10 @@ class IndexParserTest {
 
   private static final String SAMPLE =
       """
-            V	270101000000Z		2A01	unknown	/CN=user-one
-            V	280601000000Z		2A02	unknown	/CN=C5E6E1
-            R	270101000000Z	271201000000Z	2A03	unknown	/CN=revoked-user
-            """;
+      V	270101000000Z		2A01	unknown	/CN=user-one
+      V	280601000000Z		2A02	unknown	/CN=C5E6E1
+      R	270101000000Z	271201000000Z	2A03	unknown	/CN=revoked-user
+      """;
 
   @Test
   void parsesRows() {

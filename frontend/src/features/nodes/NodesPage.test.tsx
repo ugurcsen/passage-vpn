@@ -146,7 +146,7 @@ describe("NodesPage", () => {
     renderPage();
     await screen.findByText("edge-eu");
 
-    const switchEl = screen.getByRole("checkbox", { name: "Toggle enabled for edge-eu" });
+    const switchEl = screen.getByRole("switch", { name: "Toggle enabled for edge-eu" });
     await user.click(switchEl);
 
     const fetchMock = vi.mocked(fetch);

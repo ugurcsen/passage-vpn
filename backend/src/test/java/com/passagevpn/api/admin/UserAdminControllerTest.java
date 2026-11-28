@@ -104,11 +104,10 @@ class UserAdminControllerTest {
 
     assertThatThrownBy(() -> controller.get(authentication, "ghost"))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
-              assertThat(((ApiException) e).getCode()).isEqualTo("user_not_found");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+          assertThat(((ApiException) e).getCode()).isEqualTo("user_not_found");
+        });
   }
 
   @Test
@@ -128,17 +127,15 @@ class UserAdminControllerTest {
     when(userAdminService.createUser(any(), any()))
         .thenThrow(ApiException.conflict("username_taken", "Username already exists"));
 
-    assertThatThrownBy(
-            () ->
-                controller.create(
-                    authentication,
-                    new UserCreateRequest("bob", "supersecret1", null, null, null, null, null)))
+    assertThatThrownBy(() ->
+            controller.create(
+                authentication,
+                new UserCreateRequest("bob", "supersecret1", null, null, null, null, null)))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
-              assertThat(((ApiException) e).getCode()).isEqualTo("username_taken");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
+          assertThat(((ApiException) e).getCode()).isEqualTo("username_taken");
+        });
   }
 
   @Test
@@ -176,11 +173,10 @@ class UserAdminControllerTest {
 
     assertThatThrownBy(() -> controller.delete(authentication, "u1", null))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
-              assertThat(((ApiException) e).getCode()).isEqualTo("cannot_delete_self");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+          assertThat(((ApiException) e).getCode()).isEqualTo("cannot_delete_self");
+        });
   }
 
   @Test
@@ -395,11 +391,10 @@ class UserAdminControllerTest {
 
     assertThatThrownBy(() -> controller.get(authentication, "u1"))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
+        });
     verify(userAdminService, org.mockito.Mockito.never()).getUser(any(), any());
   }
 }

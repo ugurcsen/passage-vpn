@@ -85,41 +85,21 @@ class SettingValidatorTest {
   }
 
   @Test
-  void acceptsValidBrandColors() {
-    assertThatCode(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#4f8cff"))
-        .doesNotThrowAnyException();
-  }
-
-  @Test
-  void rejectsInvalidBrandColors() {
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#fff"))
-        .isInstanceOf(ApiException.class);
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "red"))
-        .isInstanceOf(ApiException.class);
-    assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.BRAND_PRIMARY_COLOR, "#GGGGGG"))
-        .isInstanceOf(ApiException.class);
-  }
-
-  @Test
   void acceptsKnownPortalProfileTypes() {
-    assertThatCode(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "AUTO_LOGIN")))
+    assertThatCode(() ->
+            SettingValidator.validate(
+                SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "AUTO_LOGIN")))
         .doesNotThrowAnyException();
-    assertThatCode(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, "SERVER_LOCKED,GENERIC"))
+    assertThatCode(() ->
+            SettingValidator.validate(SettingKeys.PORTAL_PROFILE_TYPES, "SERVER_LOCKED,GENERIC"))
         .doesNotThrowAnyException();
   }
 
   @Test
   void rejectsUnknownPortalProfileTypes() {
-    assertThatThrownBy(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "BOGUS")))
+    assertThatThrownBy(() ->
+            SettingValidator.validate(
+                SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "BOGUS")))
         .isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.PORTAL_PROFILE_TYPES, "NOPE"))
         .isInstanceOf(ApiException.class);

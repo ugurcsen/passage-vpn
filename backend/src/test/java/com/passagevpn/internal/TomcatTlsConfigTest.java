@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import org.apache.catalina.connector.Connector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 
 class TomcatTlsConfigTest {
 
@@ -31,8 +31,8 @@ class TomcatTlsConfigTest {
 
     config.customize(factory);
 
-    assertThat(factory.getAdditionalTomcatConnectors()).hasSize(1);
-    Connector connector = factory.getAdditionalTomcatConnectors().get(0);
+    assertThat(factory.getAdditionalConnectors()).hasSize(1);
+    Connector connector = factory.getAdditionalConnectors().get(0);
     assertThat(connector.getPort()).isEqualTo(9443);
     assertThat(connector.getSecure()).isTrue();
     assertThat(connector.getScheme()).isEqualTo("https");
@@ -47,6 +47,6 @@ class TomcatTlsConfigTest {
 
     config.customize(factory);
 
-    assertThat(factory.getAdditionalTomcatConnectors()).isEmpty();
+    assertThat(factory.getAdditionalConnectors()).isEmpty();
   }
 }

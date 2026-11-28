@@ -19,11 +19,11 @@ public class OpenApiConfig {
   public static final String BEARER_AUTH = "bearerAuth";
 
   @Bean
-  public OpenAPI openApi(PassageProperties passageProperties) {
+  public OpenAPI openApi() {
     return new OpenAPI()
         .info(
             new Info()
-                .title(passageProperties.brandName())
+                .title(PassageProperties.BRAND_NAME)
                 .description(
                     "REST API of the OpenVPN management panel. "
                         + "Authenticate first via POST /api/auth/login; use the returned "

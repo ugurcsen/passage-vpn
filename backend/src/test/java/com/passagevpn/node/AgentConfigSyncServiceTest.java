@@ -36,7 +36,6 @@ class AgentConfigSyncServiceTest {
     PassageProperties props =
         new PassageProperties(
             tempDir.toString(),
-            "OpenVPN Panel",
             "token",
             null,
             null,

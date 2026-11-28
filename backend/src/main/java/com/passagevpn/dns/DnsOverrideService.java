@@ -55,10 +55,8 @@ public class DnsOverrideService {
   @Transactional(readOnly = true)
   public List<DnsRecordDto> list() {
     return recordRepository.findAll().stream()
-        .map(
-            record ->
-                DnsRecordDto.from(
-                    record, scopeName(record), conflictService.warningsForRecord(record)))
+        .map(record ->
+            DnsRecordDto.from(record, scopeName(record), conflictService.warningsForRecord(record)))
         .sorted(java.util.Comparator.comparing(DnsRecordDto::hostname))
         .toList();
   }
@@ -190,13 +188,12 @@ public class DnsOverrideService {
     }
     recordRepository
         .findByHostnameIgnoreCase(hostname)
-        .ifPresent(
-            existing -> {
-              if (!existing.getId().equals(currentId)) {
-                throw ApiException.conflict(
-                    "dns_hostname_exists", "A DNS override for " + hostname + " already exists");
-              }
-            });
+        .ifPresent(existing -> {
+          if (!existing.getId().equals(currentId)) {
+            throw ApiException.conflict(
+                "dns_hostname_exists", "A DNS override for " + hostname + " already exists");
+          }
+        });
     if (dto.scope() == DnsRecord.Scope.GROUP || dto.scope() == DnsRecord.Scope.USER) {
       if (dto.scopeId() == null || dto.scopeId().isBlank()) {
         throw ApiException.badRequest("missing_scope_id", "scopeId is required for scoped records");

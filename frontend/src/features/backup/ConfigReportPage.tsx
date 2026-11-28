@@ -145,7 +145,7 @@ export function ConfigReportPage() {
 
 function InfoCell({ label, value }: { label: string; value: string }) {
   return (
-    <Grid item xs={12} sm={6} md={4} lg={2}>
+    <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
       <Typography variant="caption" color="text.secondary" display="block">
         {label}
       </Typography>

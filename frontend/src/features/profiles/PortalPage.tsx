@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Box, Grid2, Typography } from "@mui/material";
+import { Alert, Box, Grid, Typography } from "@mui/material";
 import { api, endpoints, type PortalProfileType } from "@/lib/api";
 import { withDaemon } from "@/lib/api";
 import { ProfileCard } from "@/components/ProfileCard";
@@ -46,11 +46,11 @@ export function PortalPage() {
           server is available to serve them.
         </Alert>
       )}
-      <Grid2 container spacing={2}>
+      <Grid container spacing={2}>
         {visible.map((t) => {
           const daemonIndex = selected[t.type] ?? null;
           return (
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={t.type}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={t.type}>
               <ProfileCard
                 title={t.type.replaceAll("_", " ")}
                 subtitle={TYPE_HINTS[t.type]}
@@ -68,10 +68,10 @@ export function PortalPage() {
                   };
                 }}
               />
-            </Grid2>
+            </Grid>
           );
         })}
-      </Grid2>
+      </Grid>
     </Box>
   );
 }

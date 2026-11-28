@@ -38,7 +38,6 @@ jobs:
       - name: Frontend dependency audit (F1.2)
         working-directory: frontend
         run: npm audit --audit-level=high
-        continue-on-error: true
       - name: Frontend lint + build + test (with coverage gate)
         working-directory: frontend
         run: |

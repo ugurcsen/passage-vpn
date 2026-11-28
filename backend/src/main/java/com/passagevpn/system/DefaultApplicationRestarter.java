@@ -23,15 +23,14 @@ public class DefaultApplicationRestarter implements ApplicationRestarter {
   public void scheduleRestart() {
     Thread.ofVirtual()
         .name("backend-restart")
-        .start(
-            () -> {
-              try {
-                Thread.sleep(1500);
-              } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-              }
-              log.warn("Backend restart requested via maintenance API; shutting down");
-              context.close();
-            });
+        .start(() -> {
+          try {
+            Thread.sleep(1500);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
+          log.warn("Backend restart requested via maintenance API; shutting down");
+          context.close();
+        });
   }
 }

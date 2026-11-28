@@ -8,7 +8,7 @@
 A production-ready OpenVPN management panel replicating OpenVPN Access Server
 features on top of open source components. Source: **github.com/ugurcsen/passage-vpn**.
 
-- **Backend**: Java 25, Spring Boot 3.5, Gradle (Kotlin DSL), SQLite (validated against a PostgreSQL profile)
+- **Backend**: Java 25, Spring Boot 3.5, Gradle (Kotlin DSL), PostgreSQL (Flyway-managed schema)
 - **Frontend**: React 18 + TypeScript, Vite, MUI v6, TanStack Query
 - **VPN core**: OpenVPN Community Edition 2.7, Easy-RSA 3.1, OpenVPN Management Interface
 - **Deploy**: Docker Compose, Makefile, `install.sh`
@@ -23,6 +23,7 @@ See `AGENTS.md` for the agent/developer guide, `TODO.md` for the phased roadmap,
 | `docs/api.md` | REST API reference (regenerated with `make api-docs`) |
 | `docs/configuration.md` | Environment variables reference (all `PASSAGE_*` settings) |
 | `docs/installation.md` | Deployment: dev build vs. source-free release tarball (`--mode=release`) |
+| `docs/operations.md` | Backup/restore: file archives plus `pg_dump`/`pg_restore` |
 | `docs/ROADMAP.md` | Milestone status for the current release cycle |
 
 ## Quick start (development)
@@ -77,7 +78,7 @@ to auto-load it on first boot). Demo users use the password `demo-password-1`.
 | Access control | Rules per user/group/global (IP/subnet, protocol/port, group subnet, domain), full/split tunnel, DNS overrides with scoped access, dual-stack iptables/ip6tables enforcement |
 | Monitoring | Online users, traffic, session history, live dashboard, WebSocket push, multi-daemon status/kill |
 | Nodes | `openvpn_nodes` registry + VPN Nodes page; node-aware status/kill/monitoring; backend `agent` profile registers remote gateways via `/internal/node/*` |
-| Operations | Branding, config report, backup/restore, audit log, demo/seed mode, PostgreSQL profile (`PASSAGE_PROFILE=postgres`) |
+| Operations | Official PassageVPN identity, config report, backup/restore, audit log, demo/seed mode, PostgreSQL profile (`PASSAGE_PROFILE=postgres`) |
 
 ## Documentation
 

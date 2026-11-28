@@ -155,10 +155,8 @@ public class AuthService {
     User user =
         userRepository
             .findById(claims.getSubject())
-            .orElseThrow(
-                () ->
-                    ApiException.unauthorized(
-                        "invalid_credentials", "Invalid username or password"));
+            .orElseThrow(() ->
+                ApiException.unauthorized("invalid_credentials", "Invalid username or password"));
     assertAccountUsable(user, Instant.now());
     if (user.getMfaSecret() == null || !totpService.verify(user.getMfaSecret(), code)) {
       authFailureRecorder.record(user.getId(), user.getUsername(), currentRemoteIp());
@@ -198,10 +196,8 @@ public class AuthService {
     User user =
         userRepository
             .findById(claims.getSubject())
-            .orElseThrow(
-                () ->
-                    ApiException.unauthorized(
-                        "invalid_credentials", "Invalid username or password"));
+            .orElseThrow(() ->
+                ApiException.unauthorized("invalid_credentials", "Invalid username or password"));
     assertAccountUsable(user, Instant.now());
     if (user.getMfaSecret() == null || !totpService.verify(user.getMfaSecret(), code)) {
       throw ApiException.unauthorized("invalid_code", "Invalid or expired code");
@@ -255,11 +251,10 @@ public class AuthService {
     }
     refreshTokenRepository
         .findByTokenHash(JwtService.hash(refreshToken))
-        .ifPresent(
-            t -> {
-              t.setRevoked(true);
-              refreshTokenRepository.save(t);
-            });
+        .ifPresent(t -> {
+          t.setRevoked(true);
+          refreshTokenRepository.save(t);
+        });
   }
 
   /** Full user record for GET /api/auth/me. */

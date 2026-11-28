@@ -144,12 +144,12 @@ describe("DashboardPage", () => {
     expect(await screen.findByText("Polling", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText("CPU")).toBeInTheDocument();
     expect(screen.getByText("12%")).toBeInTheDocument();
-    expect(container.querySelector('[data-testid="traffic-chart"]')).not.toBeNull();
-    // When the SVG renders in jsdom, its axis ticks and legend must be readable
+    const chart = container.querySelector('[data-testid="traffic-chart"]');
+    expect(chart).not.toBeNull();
+    // MUI X Charts 8 renders the legend as HTML beside the SVG; both must be readable
     // (unit-formatted rates + Download/Upload series).
-    const svg = container.querySelector('[data-testid="traffic-chart"] svg');
-    if (svg) {
-      const text = svg.textContent ?? "";
+    if (chart) {
+      const text = chart.textContent ?? "";
       expect(text).toContain("Download");
       expect(text).toContain("Upload");
       expect(text).toMatch(/B\/s/);

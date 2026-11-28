@@ -1,4 +1,5 @@
 -- Groups (named "user_groups" to avoid the SQL reserved word GROUP).
+-- PostgreSQL variant: BOOLEAN defaults use TRUE/FALSE literals.
 CREATE TABLE user_groups (
     id          TEXT PRIMARY KEY,
     name        TEXT NOT NULL,
@@ -39,7 +40,7 @@ CREATE TABLE refresh_tokens (
     token_hash TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL,
     expires_at TIMESTAMP NOT NULL,
-    revoked    BOOLEAN NOT NULL DEFAULT 0
+    revoked    BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE INDEX idx_group_members_user ON group_members (user_id);

@@ -253,7 +253,7 @@ describe("AccessRulesPage", () => {
     renderPage();
     await screen.findAllByText("All users");
 
-    const switchEl = screen.getByRole("checkbox", { name: "Toggle enabled for rule r1" });
+    const switchEl = screen.getByRole("switch", { name: "Toggle enabled for rule r1" });
     await user.click(switchEl);
 
     const fetchMock = vi.mocked(fetch);

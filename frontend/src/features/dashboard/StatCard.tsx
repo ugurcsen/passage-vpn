@@ -15,7 +15,7 @@ export function StatCard({
   color: "primary" | "secondary" | "success" | "warning" | "error" | "info";
 }) {
   return (
-    <Grid item xs={12} sm={6} md={3}>
+    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
       <Paper sx={{ p: 2.5, display: "flex", alignItems: "center", gap: 2, height: "100%" }}>
         <Avatar sx={{ bgcolor: `${color}.main`, width: 46, height: 46 }}>
           <Box component="span" sx={{ display: "flex", color: "#fff" }}>

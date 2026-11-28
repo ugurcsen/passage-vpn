@@ -1,52 +1,32 @@
 import { createTheme, type Theme } from "@mui/material/styles";
 import type {} from "@mui/x-data-grid/themeAugmentation";
+import { components, darkPalette, lightPalette, typography } from "@/theme/identity";
 
-const palette = {
-  secondary: { main: "#26c6a2", light: "#55d9bb", dark: "#1b9277" },
-  success: { main: "#4caf50" },
-  warning: { main: "#ffb74d" },
-  error: { main: "#f44336" },
-};
-
-function primary(main: string) {
-  return { main, light: main, dark: main };
-}
-
-/** Dark theme (default). Mirrors the OpenVPN Access Server look. */
+/** Dark theme (default). Palette and type scale come from the PassageVPN identity package. */
 export const darkTheme = createTheme({
-  palette: {
-    mode: "dark",
-    primary: primary("#4f8cff"),
-    ...palette,
-    background: {
-      default: "#0f1520",
-      paper: "#17202e",
-    },
-    text: { primary: "#e6edf6", secondary: "#8fa3bd" },
-    divider: "#223049",
-  },
+  palette: darkPalette,
+  typography,
   shape: { borderRadius: 8 },
   components: {
+    ...components,
     MuiPaper: {
       styleOverrides: { root: { backgroundImage: "none" } },
     },
     MuiAppBar: {
-      styleOverrides: { root: { backgroundColor: "#121a29" } },
+      styleOverrides: { root: { backgroundColor: "#121A29" } },
     },
     MuiDrawer: {
-      styleOverrides: { paper: { backgroundColor: "#121a29", borderRight: "1px solid #223049" } },
+      styleOverrides: { paper: { backgroundColor: "#121A29", borderRight: "1px solid #223049" } },
     },
     MuiDataGrid: {
       styleOverrides: {
         root: { border: "1px solid #223049" },
         // Cells default to a block layout whose line-height centering only
-        // works for single-line text; chips, stacks and icon buttons then sit
-        // flush against the top while text is centered, so every row looks
-        // vertically misaligned. Force a flex layout so all cell content is
-        // centered consistently.
+        // works for single-line text; chips and icon buttons then sit flush
+        // against the top. Flex centers every cell content consistently.
         cell: { display: "flex", alignItems: "center" },
         columnHeader: {
-          backgroundColor: "#141d2e",
+          backgroundColor: "#17202E",
           // Hidden sort/column-menu icons otherwise inflate the grid's scroll
           // width and show a useless horizontal scrollbar on every data grid.
           overflow: "hidden",
@@ -58,19 +38,14 @@ export const darkTheme = createTheme({
 
 /** Light theme. */
 export const lightTheme = createTheme({
-  palette: {
-    mode: "light",
-    primary: primary("#4f8cff"),
-    ...palette,
-    background: { default: "#f4f6fb", paper: "#ffffff" },
-    text: { primary: "#1a2332", secondary: "#5b6b82" },
-    divider: "#e0e6ef",
-  },
+  palette: lightPalette,
+  typography,
   shape: { borderRadius: 8 },
   components: {
+    ...components,
     MuiDataGrid: {
       styleOverrides: {
-        root: { border: "1px solid #e0e6ef" },
+        root: { border: "1px solid #C9D4E4" },
         // Same vertical-centering fix as the dark theme.
         cell: { display: "flex", alignItems: "center" },
         columnHeader: {
@@ -83,17 +58,7 @@ export const lightTheme = createTheme({
   },
 });
 
-/**
- * Builds a dark/light theme with the brand's primary color injected. Derived from the default
- * themes so component overrides stay consistent; the primary palette color is swapped.
- */
-export function buildTheme(darkMode: boolean, primaryColor: string): Theme {
-  const base = darkMode ? darkTheme : lightTheme;
-  return createTheme({
-    ...base,
-    palette: {
-      ...base.palette,
-      primary: primary(primaryColor),
-    },
-  });
+/** Returns the fixed PassageVPN theme for the selected mode. */
+export function buildTheme(darkMode: boolean): Theme {
+  return darkMode ? darkTheme : lightTheme;
 }

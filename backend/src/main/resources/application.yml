@@ -2,15 +2,17 @@ spring:
   application:
     name: passage-vpn
   profiles:
-    active: ${PASSAGE_PROFILE:sqlite}
+    active: ${PASSAGE_PROFILE:postgres}
   datasource:
-    url: ${PASSAGE_DB_URL:jdbc:sqlite:./data/passage.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=on}
-    driver-class-name: org.sqlite.JDBC
+    url: ${PASSAGE_DB_URL:jdbc:postgresql://db:5432/passage}
+    username: ${PASSAGE_DB_USER:passage}
+    password: ${PASSAGE_DB_PASSWORD:passage}
+    driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 10
       connection-timeout: 10000
   jpa:
-    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: validate
     open-in-view: false
@@ -24,6 +26,7 @@ spring:
       max-file-size: 256MB
       max-request-size: 256MB
   jackson:
+    use-jackson2-defaults: true
     default-property-inclusion: non_null
     time-zone: UTC
 
@@ -63,7 +66,6 @@ springdoc:
 
 passage:
   data-dir: ${PASSAGE_DATA_DIR:./data}
-  brand-name: ${PASSAGE_BRAND_NAME:OpenVPN Panel}
   demo-mode: ${PASSAGE_DEMO_MODE:false}
   internal-token: ${PASSAGE_INTERNAL_TOKEN:change-me-internal-token}
   # Update indicator (informational only; the panel never self-updates).

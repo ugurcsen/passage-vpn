@@ -37,7 +37,6 @@ import org.springframework.stereotype.Service;
 public class MaintenanceService {
 
   private final DataSource dataSource;
-  private final Environment environment;
   private final SettingsService settingsService;
   private final DaemonService daemonService;
   private final MgmtClientManager mgmtClientManager;
@@ -57,7 +56,6 @@ public class MaintenanceService {
       AuditLogService auditLogService,
       ApplicationRestarter restarter) {
     this.dataSource = dataSource;
-    this.environment = environment;
     this.settingsService = settingsService;
     this.daemonService = daemonService;
     this.mgmtClientManager = mgmtClientManager;
@@ -136,53 +134,31 @@ public class MaintenanceService {
     }
   }
 
-  /**
-   * Reclaims disk space freed by the nightly purge jobs. {@code VACUUM} is SQLite-specific, so this
-   * is a no-op on other datasources. Runs after the log/certificate purges at 03:15/03:20.
-   */
+  /** Reclaims disk space freed by the nightly purge jobs. Runs at 03:30. */
   @Scheduled(cron = "0 30 3 * * *")
-  public void vacuumSqlite() {
-    if (!isSqlite()) {
-      return;
-    }
+  public void vacuumPostgres() {
     try (Connection connection = dataSource.getConnection();
         Statement statement = connection.createStatement()) {
       statement.execute("VACUUM");
-      log.info("SQLite database vacuumed");
+      log.info("PostgreSQL database vacuumed");
     } catch (SQLException e) {
-      log.warn("SQLite vacuum failed: {}", e.getMessage());
+      log.warn("PostgreSQL vacuum failed: {}", e.getMessage());
     }
   }
 
   // ---- preflight checks ----------------------------------------------------
 
   private PreflightCheck dbIntegrity() {
-    if (!isSqlite()) {
-      return new PreflightCheck(
-          "database", PreflightCheck.Status.PASS, "Non-SQLite datasource; integrity not checked");
-    }
     try (Connection connection = dataSource.getConnection();
-        Statement statement = connection.createStatement()) {
-      try (ResultSet rs = statement.executeQuery("PRAGMA integrity_check")) {
-        rs.next();
-        String result = rs.getString(1);
-        if (!"ok".equals(result)) {
-          return new PreflightCheck(
-              "database", PreflightCheck.Status.FAIL, "SQLite integrity_check returned: " + result);
-        }
-      }
-      try (ResultSet rs = statement.executeQuery("PRAGMA foreign_key_check")) {
-        if (rs.next()) {
-          return new PreflightCheck(
-              "database",
-              PreflightCheck.Status.FAIL,
-              "SQLite foreign_key_check found violations starting at row " + rs.getLong(1));
-        }
-      }
-      return new PreflightCheck("database", PreflightCheck.Status.PASS, "Integrity check passed");
+        Statement statement = connection.createStatement();
+        ResultSet rs = statement.executeQuery("SELECT 1")) {
+      return rs.next()
+          ? new PreflightCheck("database", PreflightCheck.Status.PASS, "Database reachable")
+          : new PreflightCheck(
+              "database", PreflightCheck.Status.FAIL, "Database probe returned no row");
     } catch (SQLException e) {
       return new PreflightCheck(
-          "database", PreflightCheck.Status.FAIL, "Cannot run integrity check: " + e.getMessage());
+          "database", PreflightCheck.Status.FAIL, "Cannot reach database: " + e.getMessage());
     }
   }
 
@@ -268,10 +244,6 @@ public class MaintenanceService {
       return new PreflightCheck(
           "pki", PreflightCheck.Status.WARN, "PKI files present; expiry check unavailable");
     }
-  }
-
-  private boolean isSqlite() {
-    return environment.getProperty("spring.datasource.url", "").startsWith("jdbc:sqlite:");
   }
 
   private static void sleep(long millis) {

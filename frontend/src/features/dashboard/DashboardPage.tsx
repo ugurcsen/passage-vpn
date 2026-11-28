@@ -111,7 +111,7 @@ export function DashboardPage() {
           color="warning"
         />
 
-        <Grid item xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <TrafficChart
             history={history}
             spanLabel={spanLabel}
@@ -120,11 +120,11 @@ export function DashboardPage() {
           />
         </Grid>
 
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <SystemCard system={snapshot?.system ?? null} loading={!snapshot} />
         </Grid>
 
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2, flexWrap: "wrap" }}>
               <Typography variant="h6" fontWeight={600}>

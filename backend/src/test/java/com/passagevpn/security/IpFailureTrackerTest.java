@@ -32,7 +32,6 @@ class IpFailureTrackerTest {
     PassageProperties properties =
         new PassageProperties(
             "./data",
-            "OpenVPN Panel",
             "internal-token",
             new PassageProperties.Jwt("secret-secret-secret", 300, 14),
             auth,

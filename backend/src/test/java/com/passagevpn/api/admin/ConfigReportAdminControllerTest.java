@@ -35,10 +35,10 @@ class ConfigReportAdminControllerTest {
     when(configReportService.report())
         .thenReturn(
             new ConfigReportDto(
-                "OpenVPN Panel",
+                "PassageVPN",
                 "0.1.0",
                 Instant.now().toString(),
-                "sqlite",
+                "postgresql",
                 new ConfigReportDto.DataDirs("./pki", "./ccd", "./config", "./logs"),
                 Map.of("network_mode", "nat"),
                 List.of(new ConfigReportDto.DaemonSummary(0, "Primary", 1194, "udp", true)),
@@ -48,8 +48,8 @@ class ConfigReportAdminControllerTest {
 
     mvc.perform(get("/api/admin/config-report"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.brand").value("OpenVPN Panel"))
-        .andExpect(jsonPath("$.dbType").value("sqlite"))
+        .andExpect(jsonPath("$.brand").value("PassageVPN"))
+        .andExpect(jsonPath("$.dbType").value("postgresql"))
         .andExpect(jsonPath("$.serverSettings.network_mode").value("nat"))
         .andExpect(jsonPath("$.daemons[0].name").value("Primary"))
         .andExpect(jsonPath("$.pki.total").value(5))

@@ -4,8 +4,6 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/hooks/AuthContext";
 import { useAuth, type Role } from "@/hooks/useAuth";
-import { BrandProvider } from "@/hooks/BrandContext";
-import { useBrand } from "@/hooks/useBrand";
 import { ToastProvider } from "@/hooks/ToastContext";
 import { queryClient } from "@/lib/queryClient";
 import { buildTheme } from "@/theme";
@@ -28,7 +26,6 @@ const ProfilesPage = lazy(() => import("@/features/profiles/ProfilesPage").then(
 const DaemonsPage = lazy(() => import("@/features/daemons/DaemonsPage").then((m) => ({ default: m.DaemonsPage })));
 const StatusPage = lazy(() => import("@/features/dashboard/StatusPage").then((m) => ({ default: m.StatusPage })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
-const BrandingPage = lazy(() => import("@/features/branding/BrandingPage").then((m) => ({ default: m.BrandingPage })));
 const ConfigReportPage = lazy(() => import("@/features/backup/ConfigReportPage").then((m) => ({ default: m.ConfigReportPage })));
 const BackupsPage = lazy(() => import("@/features/backup/BackupsPage").then((m) => ({ default: m.BackupsPage })));
 const MaintenancePage = lazy(() => import("@/features/backup/MaintenancePage").then((m) => ({ default: m.MaintenancePage })));
@@ -50,17 +47,12 @@ function loadDarkMode(): boolean {
 }
 
 export default function App() {
-  return (
-    <BrandProvider>
-      <ThemedApp />
-    </BrandProvider>
-  );
+  return <ThemedApp />;
 }
 
-/** App shell that derives the theme from the loaded brand color. */
+/** App shell with a persisted dark/light preference. */
 function ThemedApp() {
   const [darkMode, setDarkMode] = useState<boolean>(loadDarkMode);
-  const brand = useBrand();
 
   const toggleDarkMode = () => {
     setDarkMode((current) => {
@@ -74,7 +66,7 @@ function ThemedApp() {
     });
   };
 
-  const theme = buildTheme(darkMode, brand.primaryColor);
+  const theme = buildTheme(darkMode);
 
   return (
     <ThemeProvider theme={theme}>
@@ -139,10 +131,6 @@ function ThemedApp() {
                     <Route
                       path="/settings"
                       element={<RoleRoute roles={["ADMIN"]}><SettingsPage /></RoleRoute>}
-                    />
-                    <Route
-                      path="/branding"
-                      element={<RoleRoute roles={["ADMIN"]}><BrandingPage /></RoleRoute>}
                     />
                     <Route
                       path="/config-report"

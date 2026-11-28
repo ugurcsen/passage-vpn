@@ -257,10 +257,9 @@ public class ProfileService {
 
   private User requireUserForGeneric() {
     return requireUserForGenericSafe()
-        .orElseThrow(
-            () ->
-                ApiException.badRequest(
-                    "no_user", "A non-admin user is required for generic profiles"));
+        .orElseThrow(() ->
+            ApiException.badRequest(
+                "no_user", "A non-admin user is required for generic profiles"));
   }
 
   private String[] certMaterial(User user, ProfileType type) {
@@ -285,14 +284,13 @@ public class ProfileService {
     }
     List<OvpnGenerator.Endpoint> targets =
         endpoints.stream()
-            .map(
-                e ->
-                    new OvpnGenerator.Endpoint(
-                        e.host(),
-                        e.config().port(),
-                        e.config().proto(),
-                        e.config().ipv6Enabled(),
-                        e.config().fullTunnel()))
+            .map(e ->
+                new OvpnGenerator.Endpoint(
+                    e.host(),
+                    e.config().port(),
+                    e.config().proto(),
+                    e.config().ipv6Enabled(),
+                    e.config().fullTunnel()))
             .toList();
     // A pinned daemon always yields a single-endpoint profile; the multi-remote
     // setting only applies to the unpinned (load-balancing) path.

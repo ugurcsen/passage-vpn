@@ -13,6 +13,7 @@ import com.passagevpn.system.DemoSeedService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -28,6 +29,7 @@ class DemoAdminControllerTest {
     mvc =
         MockMvcBuilders.standaloneSetup(new DemoAdminController(demoSeedService))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .build();
   }
 

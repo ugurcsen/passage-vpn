@@ -23,6 +23,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -63,6 +64,7 @@ class InternalControllerTest {
                     demoSeedService,
                     seedGuard))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .build();
   }
 
@@ -220,6 +222,7 @@ class InternalControllerTest {
                     demoSeedService,
                     new SeedGuard("bootstrap-secret")))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .build();
     guarded
         .perform(post("/internal/seed-admin").contentType(MediaType.APPLICATION_JSON).content("{}"))
@@ -309,6 +312,7 @@ class InternalControllerTest {
                     demoSeedService,
                     seedGuard))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .addFilters(filter)
             .build();
     filtered
@@ -336,6 +340,7 @@ class InternalControllerTest {
                     demoSeedService,
                     seedGuard))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .addFilters(filter)
             .build();
     filtered
@@ -372,6 +377,7 @@ class InternalControllerTest {
                     demoSeedService,
                     seedGuard))
             .setControllerAdvice(new GlobalExceptionHandler())
+            .setMessageConverters(new MappingJackson2HttpMessageConverter())
             .addFilters(filter)
             .build();
     filtered

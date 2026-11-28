@@ -127,7 +127,7 @@ Examples:
 #### Backend (Java)
 
 - **Formatter**: Spotless with Google Java Format — run `./gradlew spotlessApply`
-- **No native SQL**: Use JPQL/Criteria only (SQLite-specific SQL is forbidden;
+- **No native SQL**: Use JPQL/Criteria only (vendor-specific SQL is forbidden;
   keeps PostgreSQL migration path clean)
 - **DTO boundary**: Controllers expose DTOs from `api` package, never JPA entities
 - **Validation**: Use `jakarta.validation` annotations on DTOs

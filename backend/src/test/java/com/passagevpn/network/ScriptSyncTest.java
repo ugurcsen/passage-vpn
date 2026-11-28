@@ -38,8 +38,7 @@ class ScriptSyncTest {
             1194,
             1195,
             1195);
-    PassageProperties properties =
-        new PassageProperties("./data", "OpenVPN Panel", token, jwt, auth, null, openvpn);
+    PassageProperties properties = new PassageProperties("./data", token, jwt, auth, null, openvpn);
     return new ScriptSync(properties);
   }
 

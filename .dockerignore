@@ -16,7 +16,6 @@ frontend/.env.development
 Makefile
 install.sh
 docker-compose.yml
-docker-compose.postgres.yml
 scripts
 release
 *.md

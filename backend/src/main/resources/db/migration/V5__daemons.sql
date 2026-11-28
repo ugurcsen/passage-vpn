@@ -1,4 +1,5 @@
 -- Multi-daemon support: one row per configurable OpenVPN daemon (port 0 = primary).
+-- PostgreSQL variant: BOOLEAN defaults use TRUE/FALSE literals.
 
 CREATE TABLE daemons (
     id                       TEXT PRIMARY KEY,
@@ -11,11 +12,11 @@ CREATE TABLE daemons (
     dns_servers              TEXT,
     domain                   TEXT,
     extra_routes             TEXT,
-    full_tunnel              BOOLEAN NOT NULL DEFAULT 1,
-    client_cert_not_required BOOLEAN NOT NULL DEFAULT 0,
-    auth_user_pass           BOOLEAN NOT NULL DEFAULT 1,
+    full_tunnel              BOOLEAN NOT NULL DEFAULT TRUE,
+    client_cert_not_required BOOLEAN NOT NULL DEFAULT FALSE,
+    auth_user_pass           BOOLEAN NOT NULL DEFAULT TRUE,
     admin_host               TEXT,
-    enabled                  BOOLEAN NOT NULL DEFAULT 1,
+    enabled                  BOOLEAN NOT NULL DEFAULT TRUE,
     created_at               TIMESTAMP NOT NULL
 );
 CREATE UNIQUE INDEX uq_daemons_index ON daemons (daemon_index);

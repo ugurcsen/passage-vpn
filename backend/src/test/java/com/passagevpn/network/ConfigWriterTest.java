@@ -39,8 +39,7 @@ class ConfigWriterTest {
             1194,
             1195,
             1195);
-    return new PassageProperties(
-        tempDir.toString(), "OpenVPN Panel", "token", jwt, auth, null, openvpn);
+    return new PassageProperties(tempDir.toString(), "token", jwt, auth, null, openvpn);
   }
 
   @Test
@@ -94,13 +93,12 @@ class ConfigWriterTest {
     PassageProperties props = props(null);
     ConfigWriter writer = new ConfigWriter(props);
 
-    assertThatThrownBy(
-            () ->
-                writer.writeDaemon(
-                    ServerConfig.defaults(),
-                    new ServerConfigGenerator(new ObjectMapper()),
-                    props,
-                    "nat"))
+    assertThatThrownBy(() ->
+            writer.writeDaemon(
+                ServerConfig.defaults(),
+                new ServerConfigGenerator(new ObjectMapper()),
+                props,
+                "nat"))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("mgmt_password_missing"))
         .hasMessageContaining("PASSAGE_OPENVPN_MGMT_PASSWORD");

@@ -104,14 +104,13 @@ public class NodeConfigBundleService {
           .map(Path::toString)
           .filter(accept)
           .sorted()
-          .forEach(
-              name -> {
-                try {
-                  entries.add(new FileEntry(name, Files.readString(dir.resolve(name))));
-                } catch (IOException e) {
-                  log.warn("Cannot read {}: {}", dir.resolve(name), e.getMessage());
-                }
-              });
+          .forEach(name -> {
+            try {
+              entries.add(new FileEntry(name, Files.readString(dir.resolve(name))));
+            } catch (IOException e) {
+              log.warn("Cannot read {}: {}", dir.resolve(name), e.getMessage());
+            }
+          });
     } catch (IOException e) {
       log.warn("Cannot list {}: {}", dir, e.getMessage());
     }

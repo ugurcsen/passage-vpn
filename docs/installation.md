@@ -58,12 +58,12 @@ sudo sysctl -p
    ```
 
    The tarball contains only: `install.sh`, `docker-compose.yml`,
-   `docker-compose.postgres.yml`, `.env.example`, and this README.
+   `.env.example`, and this README.
 
 3. **Install** (pull prebuilt images, no build, no source):
 
    ```bash
-   ./install.sh --mode=release --tag=<tag> [--profile=postgres]
+   ./install.sh --mode=release --tag=<tag>
    ```
 
    Because the tarball contains no source directories, plain `./install.sh`
@@ -87,33 +87,17 @@ Repeat step 3 with the new tag — `docker compose pull` fetches the new images 
 `docker compose up -d` recreates the containers. Runtime data (DB, PKI, configs,
 logs) lives in Docker named volumes and is preserved.
 
-For a PostgreSQL install, the `postgres` profile must always run with the
-override file — the base `docker-compose.yml` defaults to the SQLite URL, so a
-plain `docker compose up -d` would start the backend with the PostgreSQL driver
-against a SQLite URL and crash at startup (the backend fails fast with an
-actionable message in this case).
+PostgreSQL is the only supported database. The base `docker-compose.yml` starts
+a managed `db` container by default; plain `docker compose up -d` is enough.
 
-Compose-managed PostgreSQL (`db` container):
+Remote PostgreSQL: set `PASSAGE_DB_URL`, `PASSAGE_DB_USER` and
+`PASSAGE_DB_PASSWORD` in `.env` pointing at the remote server, then use the same
+plain `docker compose up -d`. The `db` container is still started but unused;
+stop it with `docker compose stop db` if desired.
 
-```bash
-docker compose -f docker-compose.yml -f docker-compose.postgres.yml pull
-docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d
-```
-
-Remote PostgreSQL (no `db` container): set `PASSAGE_PROFILE=postgres` plus
-`PASSAGE_DB_URL`/`PASSAGE_DB_USER`/`PASSAGE_DB_PASSWORD` in `.env` pointing at
-the remote server, then use a plain `docker compose up -d` — the base compose
-passes those variables through and the override file is not used at all:
-
-```bash
-docker compose pull
-docker compose up -d
-```
-
-On a full checkout (`make up`), the Makefile detects `PASSAGE_PROFILE=postgres`
-in `.env` and appends the override file automatically — but only when
-`PASSAGE_DB_URL` is unset or still targets the local `db` service; a remote URL
-runs a plain compose project without a database container.
+Migrating from an older SQLite release: follow `docs/operations.md`. SQLite data
+must be converted into an empty PostgreSQL schema before starting v0.2.0; the
+SQLite `.dump` DDL cannot be loaded into PostgreSQL directly.
 
 ## Development: build from source
 
@@ -129,11 +113,11 @@ existing data; `./install.sh --mode=release --tag=<tag>` works here too.
 `make up` / `make down` / `make logs` are the day-to-day helpers; `make test`
 runs the full backend + frontend test suite.
 
-## PostgreSQL (optional)
+## PostgreSQL
 
 ```bash
-./install.sh --profile=postgres          # dev/build
-./install.sh --mode=release --tag=<tag> --profile=postgres   # release
+./install.sh                         # dev/build, compose-managed database
+./install.sh --mode=release --tag=<tag>   # release
 ```
 
 ## Notes

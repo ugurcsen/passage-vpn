@@ -7,7 +7,7 @@ import org.apache.catalina.connector.Connector;
 import org.apache.coyote.http11.Http11NioProtocol;
 import org.apache.tomcat.util.net.SSLHostConfig;
 import org.apache.tomcat.util.net.SSLHostConfigCertificate;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.context.annotation.Configuration;
 
@@ -63,6 +63,6 @@ public class TomcatTlsConfig implements WebServerFactoryCustomizer<TomcatServlet
     // connector would serve plaintext HTTP on the mTLS port.
     connector.setProperty("SSLEnabled", "true");
     connector.addSslHostConfig(sslHostConfig);
-    factory.addAdditionalTomcatConnectors(connector);
+    factory.addAdditionalConnectors(connector);
   }
 }

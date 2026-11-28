@@ -32,7 +32,7 @@ class StatusAdminControllerTest {
   void statusReturnsServerSnapshot() throws Exception {
     ServerStatusDto dto =
         new ServerStatusDto(
-            "OpenVPN Panel",
+            "PassageVPN",
             "0.1.0-SNAPSHOT",
             123,
             2,
@@ -43,7 +43,7 @@ class StatusAdminControllerTest {
 
     mvc.perform(get("/api/admin/status"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.brand").value("OpenVPN Panel"))
+        .andExpect(jsonPath("$.brand").value("PassageVPN"))
         .andExpect(jsonPath("$.version").value("0.1.0-SNAPSHOT"))
         .andExpect(jsonPath("$.uptimeSeconds").value(123))
         .andExpect(jsonPath("$.activeConnections").value(2))

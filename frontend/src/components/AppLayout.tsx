@@ -37,13 +37,12 @@ import KeyIcon from "@mui/icons-material/Key";
 import PersonIcon from "@mui/icons-material/Person";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import LogoutIcon from "@mui/icons-material/Logout";
-import PaletteIcon from "@mui/icons-material/Palette";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 import BackupIcon from "@mui/icons-material/Backup";
 import BuildIcon from "@mui/icons-material/Build";
 import { useAuth, type Role } from "@/hooks/useAuth";
-import { useBrand } from "@/hooks/useBrand";
 import { canAccess } from "@/lib/roles";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const DRAWER_WIDTH = 240;
 
@@ -112,7 +111,6 @@ const NAV_GROUPS: NavGroup[] = [
     roles: ["ADMIN"],
     items: [
       { label: "Settings", path: "/settings", icon: <SettingsIcon /> },
-      { label: "Branding", path: "/branding", icon: <PaletteIcon /> },
       { label: "Config Report", path: "/config-report", icon: <FactCheckIcon /> },
       { label: "Backups", path: "/backups", icon: <BackupIcon /> },
       { label: "Maintenance", path: "/maintenance", icon: <BuildIcon /> },
@@ -132,7 +130,6 @@ export function AppLayout({ darkMode, onToggleDarkMode }: AppLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountMenu, setAccountMenu] = useState<HTMLElement | null>(null);
   const { user, logout } = useAuth();
-  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -159,9 +156,9 @@ export function AppLayout({ darkMode, onToggleDarkMode }: AppLayoutProps) {
   const drawer = (
     <Box>
       <Toolbar sx={{ px: 2 }}>
-        <Typography variant="h6" fontWeight={700} color="primary" noWrap>
-          {brand.name}
-        </Typography>
+        <Box sx={{ width: 160 }}>
+          <BrandLogo />
+        </Box>
       </Toolbar>
       <List dense disablePadding>
         {NAV_STANDALONE.filter((item) => canAccess(item.roles, user?.role ?? "USER")).map((item) => (
@@ -232,7 +229,7 @@ export function AppLayout({ darkMode, onToggleDarkMode }: AppLayoutProps) {
             <MenuIcon />
           </IconButton>
           <Typography variant="body1" noWrap sx={{ flexGrow: 1 }}>
-            {activeItemLabel ?? brand.name}
+            {activeItemLabel ?? "PassageVPN"}
           </Typography>
           <Tooltip title="Toggle theme">
             <IconButton color="inherit" onClick={onToggleDarkMode}>

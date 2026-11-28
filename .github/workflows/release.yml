@@ -34,6 +34,9 @@ jobs:
       - name: Frontend deps
         working-directory: frontend
         run: npm ci
+      - name: Frontend dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
       - name: Frontend lint + build + test
         working-directory: frontend
         run: |
@@ -122,7 +125,7 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           mkdir -p "release/passage-vpn-${TAG}"
-          cp docker-compose.yml docker-compose.postgres.yml .env.example install.sh "release/passage-vpn-${TAG}/"
+          cp docker-compose.yml .env.example install.sh "release/passage-vpn-${TAG}/"
           cp docs/installation.md "release/passage-vpn-${TAG}/README.md"
           tar -czf "passage-vpn-${TAG}.tar.gz" -C release "passage-vpn-${TAG}"
           echo "Built passage-vpn-${TAG}.tar.gz"

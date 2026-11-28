@@ -53,14 +53,12 @@ public class AccessRuleService {
     groupRepository.findAll().forEach(g -> targets.put("group:" + g.getId(), g.getName()));
     return ruleRepository.findAll().stream()
         .sorted(java.util.Comparator.comparingInt(AccessRule::getPriority))
-        .map(
-            rule ->
-                AccessRuleDto.from(
-                    rule,
-                    targets.get(
-                        rule.getTargetType().name().toLowerCase() + ":" + rule.getTargetId()),
-                    dstGroupName(rule.getDstGroupId()),
-                    conflictService.warningsForRule(rule)))
+        .map(rule ->
+            AccessRuleDto.from(
+                rule,
+                targets.get(rule.getTargetType().name().toLowerCase() + ":" + rule.getTargetId()),
+                dstGroupName(rule.getDstGroupId()),
+                conflictService.warningsForRule(rule)))
         .toList();
   }
 

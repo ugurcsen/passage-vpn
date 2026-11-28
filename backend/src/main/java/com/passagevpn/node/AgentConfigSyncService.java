@@ -122,15 +122,14 @@ public class AgentConfigSyncService {
           .filter(Files::isRegularFile)
           .filter(p -> managedPattern.matcher(p.getFileName().toString()).matches())
           .filter(p -> !applied.contains(p.getFileName().toString()))
-          .forEach(
-              stale -> {
-                try {
-                  Files.deleteIfExists(stale);
-                  log.debug("Removed stale {} on node", stale);
-                } catch (IOException e) {
-                  log.warn("Cannot remove stale {}: {}", stale, e.getMessage());
-                }
-              });
+          .forEach(stale -> {
+            try {
+              Files.deleteIfExists(stale);
+              log.debug("Removed stale {} on node", stale);
+            } catch (IOException e) {
+              log.warn("Cannot remove stale {}: {}", stale, e.getMessage());
+            }
+          });
     } catch (IOException e) {
       log.warn("Cannot reconcile {}: {}", dir, e.getMessage());
     }

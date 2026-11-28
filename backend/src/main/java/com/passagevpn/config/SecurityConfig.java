@@ -98,21 +98,19 @@ public class SecurityConfig {
             auth -> auth.requestMatchers(PUBLIC_PATHS).permitAll().anyRequest().authenticated())
         .formLogin(form -> form.disable())
         .httpBasic(basic -> basic.disable())
-        .exceptionHandling(
-            handling ->
-                handling.authenticationEntryPoint(
-                    (request, response, authException) -> {
-                      response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                      response.setContentType("application/json");
-                      response
-                          .getWriter()
-                          .write(
-                              objectMapper.writeValueAsString(
-                                  com.passagevpn.common.ApiError.of(
-                                      HttpServletResponse.SC_UNAUTHORIZED,
-                                      "unauthorized",
-                                      "Authentication required")));
-                    }))
+        .exceptionHandling(handling ->
+            handling.authenticationEntryPoint((request, response, authException) -> {
+              response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+              response.setContentType("application/json");
+              response
+                  .getWriter()
+                  .write(
+                      objectMapper.writeValueAsString(
+                          com.passagevpn.common.ApiError.of(
+                              HttpServletResponse.SC_UNAUTHORIZED,
+                              "unauthorized",
+                              "Authentication required")));
+            }))
         .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(apiTokenAuthFilter(), UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(rateLimitFilter(), UsernamePasswordAuthenticationFilter.class)

@@ -31,15 +31,14 @@ class SecurityBootstrapCheckTest {
             1194,
             1195,
             1195);
-    return new PassageProperties("./data", "OpenVPN Panel", token, jwt, auth, null, openvpn);
+    return new PassageProperties("./data", token, jwt, auth, null, openvpn);
   }
 
   @Test
   void passesWithRandomTokenAndPassword() {
-    assertThatCode(
-            () ->
-                new SecurityBootstrapCheck(props("a-long-random-token", "mgmt-secret"))
-                    .afterPropertiesSet())
+    assertThatCode(() ->
+            new SecurityBootstrapCheck(props("a-long-random-token", "mgmt-secret"))
+                .afterPropertiesSet())
         .doesNotThrowAnyException();
   }
 
@@ -53,20 +52,18 @@ class SecurityBootstrapCheckTest {
 
   @Test
   void failsOnDefaultPlaceholderToken() {
-    assertThatThrownBy(
-            () ->
-                new SecurityBootstrapCheck(
-                        props(PassageProperties.DEFAULT_INTERNAL_TOKEN, "mgmt-secret"))
-                    .afterPropertiesSet())
+    assertThatThrownBy(() ->
+            new SecurityBootstrapCheck(
+                    props(PassageProperties.DEFAULT_INTERNAL_TOKEN, "mgmt-secret"))
+                .afterPropertiesSet())
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("insecure default");
   }
 
   @Test
   void failsOnMissingMgmtPassword() {
-    assertThatThrownBy(
-            () ->
-                new SecurityBootstrapCheck(props("a-long-random-token", null)).afterPropertiesSet())
+    assertThatThrownBy(() ->
+            new SecurityBootstrapCheck(props("a-long-random-token", null)).afterPropertiesSet())
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("PASSAGE_OPENVPN_MGMT_PASSWORD");
   }

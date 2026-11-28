@@ -178,7 +178,7 @@ describe("DaemonsPage", () => {
     renderPage();
     await screen.findAllByText("Primary");
 
-    const switchEl = screen.getByRole("checkbox", { name: "Toggle enabled for Primary" });
+    const switchEl = screen.getByRole("switch", { name: "Toggle enabled for Primary" });
     await user.click(switchEl);
 
     const fetchMock = vi.mocked(fetch);
