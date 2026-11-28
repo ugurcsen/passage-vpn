@@ -80,7 +80,7 @@ jobs:
           ref: ${{ inputs.sha || needs.resolve.outputs.version }}
           fetch-depth: 0
           fetch-tags: true
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
