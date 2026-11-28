@@ -1,0 +1,12 @@
+# Wait for the bundled Postgres before starting the backend.
+# Include this file only together with the local-db profile:
+#   docker compose -f docker-compose.yml -f docker-compose.local-db.yml --profile local-db up -d
+# `make up` and install.sh do that when PASSAGE_DB_URL is unset or points at `db`.
+# Coolify leaves this file out. With only COMPOSE_PROFILES=local-db the backend
+# restarts until Postgres is accepting connections.
+services:
+  backend:
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true

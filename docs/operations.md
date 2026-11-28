@@ -14,13 +14,13 @@ Create and download an archive from **Admin → Backups** (or
 Run this on the host or database container before/after a file backup:
 
 ```bash
-# Compose-managed database
-docker compose exec -T db pg_dump -U passage -d passage -Fc > passage.dump
+# Bundled database (Compose profile local-db)
+docker compose --profile local-db exec -T db pg_dump -U passage -d passage -Fc > passage.dump
 
 # Restore (destructive — stop the backend first)
-docker compose stop backend
-docker compose exec -T db pg_restore -U passage -d passage --clean --if-exists < passage.dump
-docker compose start backend
+docker compose --profile local-db stop backend
+docker compose --profile local-db exec -T db pg_restore -U passage -d passage --clean --if-exists < passage.dump
+docker compose --profile local-db start backend
 ```
 
 For a remote database, point `pg_dump`/`pg_restore` at `PASSAGE_DB_URL` instead.

@@ -342,15 +342,20 @@ above.
 ## 8. Deployment and operations
 
 - `install.sh` (single-command) → `docker compose up -d`. `make` targets cover
-  build/test/backup/api-docs/migrate/seed.
-- Default exposed ports: frontend `80`, OpenVPN `1194/udp` + `1195/tcp`,
-  management `7505-7510` (network-internal), Swagger at `/swagger-ui.html`.
-  The backend's HTTP listener is **not published to the host**: all user/API
+  build/test/backup/api-docs/migrate/seed. Coolify uses `docker-compose.yml`
+  alone; `make up` adds the publish, build, and bundled-database files.
+  Service DNS names are network aliases (`backend`, `openvpn`), not container
+  names — Coolify renames containers.
+- Default exposed ports: frontend host port `PASSAGE_FRONTEND_PORT` (8080 in
+  `.env.example`) only when `docker-compose.publish.yml` is included; OpenVPN
+  `1194/udp` + `1195/tcp`; management `7505-7510` (network-internal). Coolify
+  does not publish the frontend port and routes to container port 80. The
+  backend's HTTP listener is **not published to the host**: all user/API
   traffic enters through the frontend nginx container (which proxies `/api`,
   `/share` and `/ws` but deliberately not `/internal/**`), and the OpenVPN
   container reaches the backend only over the internal docker network at
   `http://backend:8080`. Local development still runs the backend directly on
-  host `8080` (`make backend-dev`).
+  host `8080` (`make backend-dev`). Swagger is off in the compose default.
 - Secrets come from `.env` (see `.env.example`): JWT secret, internal token,
   optional bootstrap token, admin password, DB URL. Never commit real secrets.
 - The bootstrap-only seed endpoints (`/internal/seed-admin`,

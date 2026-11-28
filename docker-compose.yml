@@ -1,10 +1,29 @@
+# PassageVPN — Coolify v4 Docker Compose resource and production stack.
+#
+# Images are pulled from GHCR. This file has no build key and does not set
+# container names: Coolify renames containers, and the network aliases below
+# keep http://backend:8080 and the management host "openvpn" working.
+#
+# The default tag is the pin in VERSION (a concrete release, not "latest").
+# Set PASSAGE_IMAGE_TAG to move it. .github/workflows/release-on-merge.yml
+# advances the pin when it cuts the next tag.
+#
+# Bundled Postgres is the "local-db" profile (COMPOSE_PROFILES=local-db).
+# Leave the profile unset and set PASSAGE_DB_URL for a remote database.
+# make / install.sh enable the profile unless PASSAGE_DB_URL points elsewhere.
+#
+# Other files, all opt-in (Coolify uses this file alone):
+#   docker-compose.publish.yml    host port for the panel
+#   docker-compose.build.yml      build from source (local / CI)
+#   docker-compose.local-db.yml   wait for bundled Postgres (with the profile)
+#   docker-compose.external.yml   reuse an existing volume set and network
+
 name: passage
 
 services:
-  # --- PostgreSQL (the only supported database) ---
   db:
+    profiles: ["local-db"]
     image: postgres:16-alpine
-    container_name: passage-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${PASSAGE_DB_NAME:-passage}
@@ -13,130 +32,18 @@ services:
     volumes:
       - passage-postgres:/var/lib/postgresql/data
     networks:
-      - passage-net
+      passage-net:
+        aliases:
+          - db
+          - passage-db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PASSAGE_DB_USER:-passage} -d ${PASSAGE_DB_NAME:-passage}"]
       interval: 5s
       timeout: 3s
       retries: 10
 
-  # --- OpenVPN daemon(s) + management interface ---
   openvpn:
-    build: ./openvpn
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-latest}
-    container_name: passage-openvpn
-    restart: unless-stopped
-    mem_limit: 256m
-    cpus: 0.5
-    devices:
-      - /dev/net/tun          # TUN device for the VPN tunnel
-    cap_add:
-      - NET_ADMIN          # iptables-based access control (documented, required)
-      - SYS_MODULE         # optional: tun module / DCO
-    sysctls:
-      - net.ipv6.conf.all.forwarding=1   # IPv6 (dual-stack) tunnel routing
-      - net.ipv6.conf.default.forwarding=1
-      - net.ipv6.conf.all.disable_ipv6=0
-    volumes:
-      - passage-pki:/etc/passage/pki        # PKI lives in pki/run (easyrsa cannot rm -rf a mountpoint)
-      - passage-ccd:/etc/passage/ccd
-      - passage-config:/etc/passage/config
-      - passage-logs:/var/log/passage
-    environment:
-      PASSAGE_INTERNAL_BASE_URL: http://backend:8080
-      PASSAGE_PKI_DIR: /etc/passage/pki/run
-    networks:
-      - passage-net
-    ports:
-      # Published daemon port ranges (base..end per protocol). *_END defaults to the base, i.e. a
-      # single published port; widen it (e.g. PASSAGE_OPENVPN_PORT_END=1199) so additional daemons
-      # are reachable. Container side equals the host side: a daemon's configured port is both.
-      - "${PASSAGE_OPENVPN_PORT:-1194}-${PASSAGE_OPENVPN_PORT_END:-1194}:${PASSAGE_OPENVPN_PORT:-1194}-${PASSAGE_OPENVPN_PORT_END:-1194}/udp"
-      - "${PASSAGE_OPENVPN_TCP_PORT:-1195}-${PASSAGE_OPENVPN_TCP_PORT_END:-1195}:${PASSAGE_OPENVPN_TCP_PORT:-1195}-${PASSAGE_OPENVPN_TCP_PORT_END:-1195}/tcp"
-    expose:
-      - "7505-7510"        # management interface per daemon (daemon 0 = 7505)
-
-  # --- Management panel backend (Spring Boot) ---
-  backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-latest}
-    container_name: passage-backend
-    restart: unless-stopped
-    mem_limit: 1g
-    cpus: 2.0
-    healthcheck:
-      # curl is present in the runtime image; PASSAGE_SERVER_PORT is expanded inside the
-      # container ($$ escapes compose interpolation so it can vary per deployment).
-      test: ["CMD-SHELL", "curl -fsS http://localhost:$${PASSAGE_SERVER_PORT:-8080}/actuator/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 40s
-    env_file:
-      - .env
-    environment:
-      PASSAGE_DATA_DIR: /var/lib/passage
-      PASSAGE_PROFILE: postgres
-      PASSAGE_DB_URL: ${PASSAGE_DB_URL:-jdbc:postgresql://db:5432/${PASSAGE_DB_NAME:-passage}}
-      PASSAGE_DB_USER: ${PASSAGE_DB_USER:-passage}
-      PASSAGE_DB_PASSWORD: ${PASSAGE_DB_PASSWORD:-passage}
-      PASSAGE_PKI_DIR: /etc/passage/pki/run
-      PASSAGE_CCD_DIR: /etc/passage/ccd
-      PASSAGE_CONFIG_DIR: /etc/passage/config
-      PASSAGE_SCRIPTS_DIR: /etc/passage/config/scripts
-      PASSAGE_SCRIPTS_SRC_DIR: /app/openvpn-scripts
-      PASSAGE_LOG_DIR: /var/log/passage
-      PASSAGE_OPENVPN_MGMT_HOST: openvpn
-      PASSAGE_OPENVPN_MGMT_PORT: 7505
-      PASSAGE_OPENVPN_MGMT_PASSWORD: ${PASSAGE_OPENVPN_MGMT_PASSWORD:-}
-      PASSAGE_INTERNAL_BASE_URL: http://backend:8080
-      PASSAGE_INTERNAL_TOKEN: ${PASSAGE_INTERNAL_TOKEN:-change-me-internal-token}
-      PASSAGE_BOOTSTRAP_TOKEN: ${PASSAGE_BOOTSTRAP_TOKEN:-}
-      PASSAGE_INTERNAL_MTLS_PORT: ${PASSAGE_INTERNAL_MTLS_PORT:-9443}
-      PASSAGE_INTERNAL_TLS_DIR: /var/lib/passage/internal-tls
-      PASSAGE_TRUSTED_PROXIES: ${PASSAGE_TRUSTED_PROXIES:-172.16.0.0/12}
-    volumes:
-      - passage-data:/var/lib/passage
-      - passage-pki:/etc/passage/pki
-      - passage-ccd:/etc/passage/ccd
-      - passage-config:/etc/passage/config
-      - passage-logs:/var/log/passage
-    depends_on:
-      openvpn:
-        condition: service_started
-      db:
-        condition: service_healthy
-    networks:
-      - passage-net
-
-  # --- Frontend (nginx: static React + reverse proxy to backend) ---
-  frontend:
-    build: ./frontend
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/frontend:${PASSAGE_IMAGE_TAG:-latest}
-    container_name: passage-frontend
-    restart: unless-stopped
-    mem_limit: 128m
-    cpus: 0.25
-    depends_on:
-      - backend
-    networks:
-      - passage-net
-    ports:
-      - "${PASSAGE_FRONTEND_PORT:-80}:80"
-
-  # --- Remote node gateway (opt-in; start on a gateway node with --profile node) ---
-  # Registers/heartbeats to the central backend over the internal mTLS endpoint, must
-  # present an agent client certificate (see /api/admin/nodes/{id}/agent-cert), and pulls
-  # its config bundle (daemon configs, PKI incl. the CRL, CCD, scripts, dnsmasq) from the
-  # central backend so its OpenVPN daemons are provisioned and updated like the local ones.
-  #   docker compose --profile node up -d passage-node-openvpn passage-agent
-  passage-node-openvpn:
-    profiles: ["node"]
-    build: ./openvpn
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-latest}
-    container_name: passage-node-openvpn
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
     restart: unless-stopped
     mem_limit: 256m
     cpus: 0.5
@@ -149,32 +56,185 @@ services:
       - net.ipv6.conf.all.forwarding=1
       - net.ipv6.conf.default.forwarding=1
       - net.ipv6.conf.all.disable_ipv6=0
+    environment:
+      PASSAGE_INTERNAL_BASE_URL: http://backend:8080
+      PASSAGE_PKI_DIR: /etc/passage/pki/run
+      PASSAGE_CCD_DIR: /etc/passage/ccd
+      PASSAGE_CONFIG_DIR: /etc/passage/config
+      PASSAGE_LOG_DIR: /var/log/passage
+    volumes:
+      - passage-pki:/etc/passage/pki
+      - passage-ccd:/etc/passage/ccd
+      - passage-config:/etc/passage/config
+      - passage-logs:/var/log/passage
+    ports:
+      # Identity-mapped ranges (base..end). *_END defaults to the base, one port.
+      # Widen PASSAGE_OPENVPN_PORT_END / PASSAGE_OPENVPN_TCP_PORT_END for more daemons.
+      - "${PASSAGE_OPENVPN_PORT:-1194}-${PASSAGE_OPENVPN_PORT_END:-1194}:${PASSAGE_OPENVPN_PORT:-1194}-${PASSAGE_OPENVPN_PORT_END:-1194}/udp"
+      - "${PASSAGE_OPENVPN_TCP_PORT:-1195}-${PASSAGE_OPENVPN_TCP_PORT_END:-1195}:${PASSAGE_OPENVPN_TCP_PORT:-1195}-${PASSAGE_OPENVPN_TCP_PORT_END:-1195}/tcp"
+    expose:
+      - "7505-7510"
+    networks:
+      passage-net:
+        aliases:
+          - openvpn
+          - passage-openvpn
+    # Idle (no daemon-*.conf yet) is healthy so a first boot can come up.
+    # $$ keeps container env vars from being interpolated by Compose.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "set -- \"$$PASSAGE_CONFIG_DIR\"/daemon-*.conf; if [ \"$$1\" = \"$$PASSAGE_CONFIG_DIR/daemon-*.conf\" ]; then exit 0; fi; for conf in \"$$PASSAGE_CONFIG_DIR\"/daemon-*.conf; do name=$$(basename \"$$conf\" .conf); pidfile=\"$$PASSAGE_LOG_DIR/$$name.pid\"; if [ ! -f \"$$pidfile\" ] || ! kill -0 \"$$(cat \"$$pidfile\")\" 2>/dev/null; then echo \"daemon $$name not running\"; exit 1; fi; done",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:$${PASSAGE_SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    environment:
+      PASSAGE_DATA_DIR: /var/lib/passage
+      PASSAGE_PROFILE: ${PASSAGE_PROFILE:-postgres}
+      PASSAGE_DB_URL: ${PASSAGE_DB_URL:-jdbc:postgresql://db:5432/${PASSAGE_DB_NAME:-passage}}
+      PASSAGE_DB_USER: ${PASSAGE_DB_USER:-passage}
+      PASSAGE_DB_PASSWORD: ${PASSAGE_DB_PASSWORD:-passage}
+      PASSAGE_PKI_DIR: /etc/passage/pki/run
+      PASSAGE_CCD_DIR: /etc/passage/ccd
+      PASSAGE_CONFIG_DIR: /etc/passage/config
+      PASSAGE_SCRIPTS_DIR: /etc/passage/config/scripts
+      PASSAGE_SCRIPTS_SRC_DIR: /app/openvpn-scripts
+      PASSAGE_LOG_DIR: /var/log/passage
+      PASSAGE_EASY_RSA_BIN: ${PASSAGE_EASY_RSA_BIN:-easyrsa}
+      PASSAGE_PKI_CERT_EXPIRE: ${PASSAGE_PKI_CERT_EXPIRE:-730}
+      PASSAGE_JWT_SECRET: ${PASSAGE_JWT_SECRET:-}
+      PASSAGE_ADMIN_PASSWORD: ${PASSAGE_ADMIN_PASSWORD:-change-me}
+      PASSAGE_DEMO_MODE: ${PASSAGE_DEMO_MODE:-false}
+      PASSAGE_INTERNAL_TOKEN: ${PASSAGE_INTERNAL_TOKEN:-change-me-internal-token}
+      PASSAGE_BOOTSTRAP_TOKEN: ${PASSAGE_BOOTSTRAP_TOKEN:-}
+      PASSAGE_OPENVPN_MGMT_HOST: openvpn
+      PASSAGE_OPENVPN_MGMT_PORT: ${PASSAGE_OPENVPN_MGMT_PORT:-7505}
+      PASSAGE_OPENVPN_MGMT_PASSWORD: ${PASSAGE_OPENVPN_MGMT_PASSWORD:-}
+      PASSAGE_OPENVPN_ADMIN_HOST: ${PASSAGE_OPENVPN_ADMIN_HOST:-localhost}
+      PASSAGE_INTERNAL_BASE_URL: http://backend:8080
+      PASSAGE_INTERNAL_MTLS_PORT: ${PASSAGE_INTERNAL_MTLS_PORT:-9443}
+      PASSAGE_INTERNAL_TLS_DIR: /var/lib/passage/internal-tls
+      PASSAGE_AUTH_PROVIDER: ${PASSAGE_AUTH_PROVIDER:-local}
+      PASSAGE_AUTH_RATE_LIMIT_MAX: ${PASSAGE_AUTH_RATE_LIMIT_MAX:-20}
+      PASSAGE_AUTH_RATE_LIMIT_WINDOW: ${PASSAGE_AUTH_RATE_LIMIT_WINDOW:-60}
+      PASSAGE_CORS_ORIGINS: ${PASSAGE_CORS_ORIGINS:-}
+      PASSAGE_SERVER_PORT: ${PASSAGE_SERVER_PORT:-8080}
+      PASSAGE_LOG_LEVEL: ${PASSAGE_LOG_LEVEL:-INFO}
+      PASSAGE_TOMCAT_THREADS: ${PASSAGE_TOMCAT_THREADS:-50}
+      # Compose default is off. application.yml still defaults to on for `make backend-dev`.
+      PASSAGE_API_DOCS_ENABLED: ${PASSAGE_API_DOCS_ENABLED:-false}
+      PASSAGE_TRUSTED_PROXIES: ${PASSAGE_TRUSTED_PROXIES:-172.16.0.0/12}
+      PASSAGE_UPDATE_REPOSITORY: ${PASSAGE_UPDATE_REPOSITORY:-ugurcsen/passage-vpn}
+      PASSAGE_UPDATE_CURRENT_VERSION: ${PASSAGE_UPDATE_CURRENT_VERSION:-}
+      PASSAGE_OPENVPN_PORT: ${PASSAGE_OPENVPN_PORT:-1194}
+      PASSAGE_OPENVPN_PORT_END: ${PASSAGE_OPENVPN_PORT_END:-1194}
+      PASSAGE_OPENVPN_TCP_PORT: ${PASSAGE_OPENVPN_TCP_PORT:-1195}
+      PASSAGE_OPENVPN_TCP_PORT_END: ${PASSAGE_OPENVPN_TCP_PORT_END:-1195}
+    volumes:
+      - passage-data:/var/lib/passage
+      - passage-pki:/etc/passage/pki
+      - passage-ccd:/etc/passage/ccd
+      - passage-config:/etc/passage/config
+      - passage-logs:/var/log/passage
+    depends_on:
+      openvpn:
+        condition: service_started
+    networks:
+      passage-net:
+        aliases:
+          - backend
+          - passage-backend
+    expose:
+      - "8080"
+
+  frontend:
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/frontend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      passage-net:
+        aliases:
+          - frontend
+          - passage-frontend
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # Remote node gateway. Start on the gateway host only:
+  #   docker compose --profile node up -d passage-node-openvpn passage-agent
+  passage-node-openvpn:
+    profiles: ["node"]
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/openvpn:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    devices:
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv6.conf.all.forwarding=1
+      - net.ipv6.conf.default.forwarding=1
+      - net.ipv6.conf.all.disable_ipv6=0
+    environment:
+      PASSAGE_PKI_DIR: /etc/passage/pki/run
+      PASSAGE_CCD_DIR: /etc/passage/ccd
+      PASSAGE_CONFIG_DIR: /etc/passage/config
+      PASSAGE_LOG_DIR: /var/log/passage
+      PASSAGE_INTERNAL_BASE_URL: ${PASSAGE_NODE_INTERNAL_BASE_URL:-http://backend:8080}
     volumes:
       - passage-node-pki:/etc/passage/pki
       - passage-node-ccd:/etc/passage/ccd
       - passage-node-config:/etc/passage/config
       - passage-node-logs:/var/log/passage
-    environment:
-      PASSAGE_PKI_DIR: /etc/passage/pki/run
-      # Script callbacks (verify-user-pass, client-connect, ...) reach the CENTRAL backend.
-      # Defaults to the compose-internal URL for single-host testing; on a real remote gateway
-      # point this at the central backend's reachable address (e.g. https://vpn.example.com:9443).
-      PASSAGE_INTERNAL_BASE_URL: ${PASSAGE_NODE_INTERNAL_BASE_URL:-http://backend:8080}
-    networks:
-      - passage-net
     ports:
       - "${PASSAGE_NODE_OPENVPN_PORT:-1196}-${PASSAGE_NODE_OPENVPN_PORT_END:-1196}:${PASSAGE_NODE_OPENVPN_PORT:-1196}-${PASSAGE_NODE_OPENVPN_PORT_END:-1196}/udp"
       - "${PASSAGE_NODE_OPENVPN_TCP_PORT:-1197}-${PASSAGE_NODE_OPENVPN_TCP_PORT_END:-1197}:${PASSAGE_NODE_OPENVPN_TCP_PORT:-1197}-${PASSAGE_NODE_OPENVPN_TCP_PORT_END:-1197}/tcp"
     expose:
-      - "7505-7510"        # management interface per daemon (daemon 0 = 7505)
+      - "7505-7510"
+    networks:
+      passage-net:
+        aliases:
+          - passage-node-openvpn
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "set -- \"$$PASSAGE_CONFIG_DIR\"/daemon-*.conf; if [ \"$$1\" = \"$$PASSAGE_CONFIG_DIR/daemon-*.conf\" ]; then exit 0; fi; for conf in \"$$PASSAGE_CONFIG_DIR\"/daemon-*.conf; do name=$$(basename \"$$conf\" .conf); pidfile=\"$$PASSAGE_LOG_DIR/$$name.pid\"; if [ ! -f \"$$pidfile\" ] || ! kill -0 \"$$(cat \"$$pidfile\")\" 2>/dev/null; then echo \"daemon $$name not running\"; exit 1; fi; done",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   passage-agent:
     profiles: ["node"]
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-latest}
-    container_name: passage-node-agent
+    image: ${PASSAGE_IMAGE_REGISTRY:-ghcr.io}/${PASSAGE_IMAGE_NAMESPACE:-ugurcsen/passage-vpn}/backend:${PASSAGE_IMAGE_TAG:-v0.1.0-beta.30}
     restart: unless-stopped
     mem_limit: 512m
     cpus: 1.0
@@ -192,15 +252,11 @@ services:
       PASSAGE_AGENT_TLS_CERT: ${PASSAGE_AGENT_TLS_CERT:-/etc/passage/agent/tls/client.crt}
       PASSAGE_AGENT_TLS_KEY: ${PASSAGE_AGENT_TLS_KEY:-/etc/passage/agent/tls/client.key}
       PASSAGE_INTERNAL_TOKEN: ${PASSAGE_INTERNAL_TOKEN:-change-me-internal-token}
-      # Core secrets the agent image needs to pass its own startup checks (SecurityBootstrapCheck
-      # and JwtService are profile-independent). Same values as the central backend. Soft defaults
-      # keep `docker compose build` usable without a .env; the backend's own fail-fast checks
-      # (SecurityBootstrapCheck / JwtService 32-byte minimum) still refuse to start otherwise.
+      # Soft defaults so `docker compose config` / build succeed without a .env.
+      # SecurityBootstrapCheck and JwtService still refuse to start until set.
       PASSAGE_JWT_SECRET: ${PASSAGE_JWT_SECRET:-}
       PASSAGE_OPENVPN_MGMT_PASSWORD: ${PASSAGE_OPENVPN_MGMT_PASSWORD:-}
       PASSAGE_SERVER_PORT: ${PASSAGE_SERVER_PORT:-8080}
-      # The gateway volumes the agent provisions for its own openvpn container (same layout
-      # as the central stack, so the pulled daemon configs are valid here verbatim).
       PASSAGE_PKI_DIR: /etc/passage/pki/run
       PASSAGE_CCD_DIR: /etc/passage/ccd
       PASSAGE_CONFIG_DIR: /etc/passage/config
@@ -213,44 +269,20 @@ services:
       - passage-node-config:/etc/passage/config
       - passage-node-logs:/var/log/passage
     depends_on:
-      - passage-node-openvpn
+      passage-node-openvpn:
+        condition: service_started
     networks:
-      - passage-net
+      passage-net:
+        aliases:
+          - passage-agent
+          - passage-node-agent
     expose:
       - "8080"
-
-  # --- CI / test runners (build stage; activate with --profile ci) ---
-  # docker compose --profile ci run --rm backend-build test
-  # docker compose --profile ci run --rm frontend-build run test
-  backend-build:
-    profiles: ["ci"]
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: build
-    image: passage-backend-build
-    entrypoint: ["./gradlew"]
-    networks:
-      - passage-net
-
-  frontend-build:
-    profiles: ["ci"]
-    build:
-      context: ./frontend
-      target: build
-    image: passage-frontend-build
-    entrypoint: ["npm"]
-    networks:
-      - passage-net
 
 networks:
   passage-net:
     driver: bridge
     enable_ipv6: true
-    # No explicit ipam subnets: Docker auto-allocates IPv4 from its default address
-    # pools and a unique random IPv6 ULA (/64). Pinning fixed subnets (e.g.
-    # 172.18.0.0/16, fd00:2::/112) collides with other stacks sharing the same host
-    # ("invalid pool request: Pool overlaps with other one on this address space").
 
 volumes:
   passage-postgres:

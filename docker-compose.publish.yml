@@ -1,0 +1,7 @@
+# Publish the panel on the host. install.sh and `make up` include this file.
+# Coolify does not: attach a domain to the frontend service (container port 80)
+# and leave this file out so Traefik is the only route.
+services:
+  frontend:
+    ports:
+      - "${PASSAGE_FRONTEND_PORT:-8080}:80"

@@ -1,3 +1,15 @@
+# Build and publish GHCR images, then attach the deploy tarball to a GitHub Release.
+#
+# Started by a human v* tag push, by workflow_dispatch (existing v* tag), or by
+# release-on-merge.yml via workflow_call. workflow_dispatch will not publish a
+# branch name: a ref that is not v* is rejected, so `latest` cannot be overwritten
+# by a dispatch from main.
+#
+# When create_tag is true the annotated tag is pushed only after the images
+# exist. That push uses GITHUB_TOKEN and deliberately does not re-enter this
+# workflow. GitHub Releases for this beta line are marked latest (not
+# prerelease), matching the existing v0.1.0-beta.* releases.
+
 name: Release containers
 
 on:
@@ -5,17 +17,69 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (must match v*)"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag (v*) to build and publish"
+        required: true
+        type: string
+      sha:
+        description: "Commit to build. Empty checks out the tag."
+        required: false
+        type: string
+        default: ""
+      create_tag:
+        description: "Push the annotated tag after images publish"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
+  resolve:
+    name: Resolve release tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Resolve tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          case "$TAG" in
+            v*) ;;
+            *)
+              echo "::error::Refusing to publish images for '$TAG'. Pass a v* tag; a branch name would overwrite :latest."
+              exit 1
+              ;;
+          esac
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
   test:
     name: Backend + frontend test
+    needs: resolve
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || needs.resolve.outputs.version }}
+          fetch-depth: 0
+          fetch-tags: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -46,10 +110,13 @@ jobs:
 
   images:
     name: Build + push images (GHCR)
-    needs: test
+    needs: [resolve, test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || needs.resolve.outputs.version }}
+          fetch-depth: 0
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -58,12 +125,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Derive image metadata
-        id: meta
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "latest_marker=${TAG}" >> "$GITHUB_OUTPUT"
       - name: Build and push backend
         uses: docker/build-push-action@v6
         with:
@@ -71,9 +132,9 @@ jobs:
           file: backend/Dockerfile
           push: true
           build-args: |
-            APP_VERSION=${{ steps.meta.outputs.version }}
+            APP_VERSION=${{ needs.resolve.outputs.version }}
           tags: |
-            ghcr.io/${{ github.repository }}/backend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository }}/backend:${{ needs.resolve.outputs.version }}
             ghcr.io/${{ github.repository }}/backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -83,7 +144,7 @@ jobs:
           context: ./frontend
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/frontend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository }}/frontend:${{ needs.resolve.outputs.version }}
             ghcr.io/${{ github.repository }}/frontend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -93,28 +154,44 @@ jobs:
           context: ./openvpn
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/openvpn:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository }}/openvpn:${{ needs.resolve.outputs.version }}
             ghcr.io/${{ github.repository }}/openvpn:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   package:
     name: Package deploy tarball
-    needs: images
+    needs: [resolve, images]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.sha || needs.resolve.outputs.version }}
           fetch-depth: 0
+          fetch-tags: true
+      - name: Create annotated tag
+        if: ${{ inputs.create_tag == true }}
+        env:
+          TAG: ${{ needs.resolve.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} already exists."
+          else
+            git tag -a "$TAG" -m "$TAG"
+          fi
+          git push origin "refs/tags/${TAG}"
       - name: Generate changelog
         id: changelog
+        env:
+          TAG: ${{ needs.resolve.outputs.version }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          PREV_TAG=$(git tag --sort=-v:refname | grep -A1 "^${TAG}$" | tail -1)
+          PREV_TAG=$(git tag --sort=-v:refname | grep -A1 "^${TAG}$" | tail -1 || true)
           if [ -z "$PREV_TAG" ] || [ "$PREV_TAG" = "$TAG" ]; then
-            CHANGES=$(git log --oneline --no-decorate "${TAG}" | head -50)
+            CHANGES=$(git log --oneline --no-decorate "$TAG" | head -50)
           else
             CHANGES=$(git log --oneline --no-decorate "${PREV_TAG}..${TAG}")
           fi
@@ -122,20 +199,30 @@ jobs:
           echo "$CHANGES" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
       - name: Stage deploy-only files and build tarball
+        env:
+          TAG: ${{ needs.resolve.outputs.version }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
           mkdir -p "release/passage-vpn-${TAG}"
-          cp docker-compose.yml .env.example install.sh "release/passage-vpn-${TAG}/"
+          cp docker-compose.yml docker-compose.publish.yml docker-compose.local-db.yml \
+            docker-compose.external.yml .env.example install.sh VERSION \
+            "release/passage-vpn-${TAG}/"
           cp docs/installation.md "release/passage-vpn-${TAG}/README.md"
           tar -czf "passage-vpn-${TAG}.tar.gz" -C release "passage-vpn-${TAG}"
           echo "Built passage-vpn-${TAG}.tar.gz"
       - name: Attach tarball to release
         uses: softprops/action-gh-release@v2
         with:
-          files: passage-vpn-${{ github.ref_name }}.tar.gz
+          tag_name: ${{ needs.resolve.outputs.version }}
+          make_latest: "true"
+          prerelease: false
+          files: passage-vpn-${{ needs.resolve.outputs.version }}.tar.gz
           body: |
             ## Changes
             ${{ steps.changelog.outputs.changes }}
-            
+
+            Images: `ghcr.io/${{ github.repository }}/{backend,frontend,openvpn}:${{ needs.resolve.outputs.version }}` and `:latest`.
+
+            The compose pin in this tag defaults to this version. Set `PASSAGE_IMAGE_TAG` to this tag before redeploying. A Coolify redeploy restarts OpenVPN and drops live tunnels; do it in a maintenance window. Do not point a deploy webhook at this release.
+
             ## Installation
             See [installation.md](docs/installation.md) for setup instructions.

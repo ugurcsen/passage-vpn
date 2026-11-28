@@ -1,0 +1,59 @@
+# Merges and other pushes to main publish the next v0.1.0-beta.N release.
+#
+# A tag push made with the default GITHUB_TOKEN does not start other workflows,
+# so this workflow calls release.yml in the same run (workflow_call). Do not
+# switch the tag push to a PAT: that would run release.yml a second time.
+#
+# No extra secret is required. The pin commit is pushed to main, which needs:
+#   Settings → Actions → General → Workflow permissions → Read and write
+# If branch protection rejects github-actions[bot], the pin push fails and no
+# tag is created. The tag itself is created only after the images are in GHCR.
+#
+# [skip release] in a commit message does not cut a new number. The pin commit
+# uses it. If that commit is still untagged, the next run retries the same tag.
+
+name: Release on merge
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Pin version and choose tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.cut.outputs.tag }}
+      sha: ${{ steps.cut.outputs.sha }}
+      created: ${{ steps.cut.outputs.created }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Choose the next tag
+        id: cut
+        run: .github/scripts/release-on-merge.sh
+
+  publish:
+    name: Test, publish images, tag
+    needs: prepare
+    if: needs.prepare.outputs.created == 'true'
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+      sha: ${{ needs.prepare.outputs.sha }}
+      create_tag: true
+    secrets: inherit

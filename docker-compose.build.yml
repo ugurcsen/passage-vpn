@@ -1,0 +1,44 @@
+# Local and CI image builds. Coolify does not use this file (it pulls GHCR).
+#   docker compose -f docker-compose.yml -f docker-compose.publish.yml -f docker-compose.build.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml --profile ci run --rm backend-build test
+services:
+  openvpn:
+    build: ./openvpn
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+  frontend:
+    build: ./frontend
+
+  passage-node-openvpn:
+    build: ./openvpn
+
+  passage-agent:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+  # Build-stage test runners. They are not part of the Coolify compose.
+  backend-build:
+    profiles: ["ci"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: build
+    image: passage-backend-build
+    entrypoint: ["./gradlew"]
+    networks:
+      - passage-net
+
+  frontend-build:
+    profiles: ["ci"]
+    build:
+      context: ./frontend
+      target: build
+    image: passage-frontend-build
+    entrypoint: ["npm"]
+    networks:
+      - passage-net
