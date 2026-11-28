@@ -1,11 +1,10 @@
--- Group admin role: introduces the GROUP_ADMIN role bound to one or more root
--- groups via a join table (group_admin_assignments). RESELLER is removed and
--- existing resellers are demoted to USER (least privilege); admins re-grant
--- the role explicitly.
+-- PostgreSQL variant: same schema as the SQLite migration (V20).
+-- Group admin role: GROUP_ADMIN bound to root groups via group_admin_assignments;
+-- RESELLER is removed and existing resellers are demoted to USER.
 
 CREATE TABLE group_admin_assignments (
-  user_id  TEXT NOT NULL,
-  group_id TEXT NOT NULL,
+  user_id  VARCHAR(36) NOT NULL,
+  group_id VARCHAR(36) NOT NULL,
   PRIMARY KEY (user_id, group_id)
 );
 

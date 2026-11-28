@@ -41,6 +41,8 @@ interface DeleteTarget {
   usernames: string;
 }
 
+const EMPTY_SELECTION: GridRowSelectionModel = { type: "include", ids: new Set() };
+
 export function UsersPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -58,7 +60,7 @@ export function UsersPage() {
   const [deleteOptions, setDeleteOptions] = useState<DeleteOptions>(EMPTY_DELETE_OPTIONS);
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
   const [resetPassword, setResetPassword] = useState("");
-  const [selection, setSelection] = useState<GridRowSelectionModel>([]);
+  const [selection, setSelection] = useState<GridRowSelectionModel>(EMPTY_SELECTION);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "disabled">("all");
@@ -144,7 +146,7 @@ export function UsersPage() {
       }),
     onSuccess: (_data, vars) => {
       toast.success(`${vars.ids.length} user${vars.ids.length === 1 ? "" : "s"} ${vars.action === "delete" ? "deleted" : vars.action + "ed"}`);
-      setSelection([]);
+      setSelection(EMPTY_SELECTION);
       setDeleteTarget(null);
       invalidate();
     },
@@ -157,7 +159,7 @@ export function UsersPage() {
   };
 
   const confirmBulk = (action: "ban" | "unban" | "delete") => {
-    const ids = selection.map(String);
+    const ids = Array.from(selection.ids, String);
     const config = { ban: { verb: "Disable", label: "Disable" }, unban: { verb: "Enable", label: "Enable" }, delete: { verb: "Delete", label: "Delete" } } as const;
     const { verb, label } = config[action];
     if (action === "delete") {
@@ -233,14 +235,14 @@ export function UsersPage() {
           <MenuItem value="active">Active</MenuItem>
           <MenuItem value="disabled">Disabled</MenuItem>
         </TextField>
-        {selection.length > 0 && (
+        {selection.ids.size > 0 && (
           <>
             <Stack direction="row" spacing={1} sx={{ ml: 1 }}>
               <Button size="small" variant="outlined" color="warning" startIcon={<BlockIcon />} disabled={bulkMutation.isPending} onClick={() => confirmBulk("ban")}>Disable</Button>
               <Button size="small" variant="outlined" color="success" startIcon={<CheckCircleIcon />} disabled={bulkMutation.isPending} onClick={() => confirmBulk("unban")}>Enable</Button>
               <Button size="small" variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={bulkMutation.isPending} onClick={() => confirmBulk("delete")}>Delete</Button>
             </Stack>
-            <Chip label={`${selection.length} selected`} color="info" size="small" />
+            <Chip label={`${selection.ids.size} selected`} color="info" size="small" />
           </>
         )}
       </Stack>

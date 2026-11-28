@@ -81,10 +81,8 @@ export function TrafficChart({
             ]}
             slotProps={{
               legend: {
-                position: { vertical: "top", horizontal: "middle" },
-                direction: "row",
-                itemMarkWidth: 14,
-                itemMarkHeight: 14,
+                position: { vertical: "top", horizontal: "center" },
+                direction: "horizontal",
               },
             }}
           />

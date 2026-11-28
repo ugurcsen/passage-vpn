@@ -1,4 +1,5 @@
 -- Users (core fields; extended in later phases).
+-- PostgreSQL variant: BOOLEAN defaults use TRUE/FALSE literals.
 CREATE TABLE users (
     id             TEXT      PRIMARY KEY,
     username       TEXT      NOT NULL,
@@ -7,8 +8,8 @@ CREATE TABLE users (
     email          TEXT,
     role           TEXT      NOT NULL DEFAULT 'USER',
     mfa_secret     TEXT,
-    mfa_enabled    BOOLEAN   NOT NULL DEFAULT 0,
-    banned         BOOLEAN   NOT NULL DEFAULT 0,
+    mfa_enabled    BOOLEAN   NOT NULL DEFAULT FALSE,
+    banned         BOOLEAN   NOT NULL DEFAULT FALSE,
     locked_until   TIMESTAMP,
     failed_attempts INTEGER  NOT NULL DEFAULT 0,
     created_at     TIMESTAMP NOT NULL,

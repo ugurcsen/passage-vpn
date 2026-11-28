@@ -18,7 +18,8 @@ class GlobalExceptionHandlerTest {
   void noResourceMapsTo404() {
     ResponseEntity<ApiError> response =
         handler.handleNoResource(
-            new NoResourceFoundException(HttpMethod.GET, "/api/admin/nonexistent"));
+            new NoResourceFoundException(
+                HttpMethod.GET, "/api/admin/nonexistent", "staticResource"));
     assertThat(response.getStatusCode().value()).isEqualTo(404);
     assertThat(response.getBody().getCode()).isEqualTo("not_found");
   }

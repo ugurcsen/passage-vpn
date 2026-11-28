@@ -118,7 +118,7 @@ export function ServerDefaultsTable({
                           checked={v === true || v === "true"}
                           onChange={(e) => onToggleBoolean(k, e.target.checked)}
                           disabled={savePending}
-                          inputProps={{ "aria-label": setting.label }}
+                          slotProps={{ input: { "aria-label": setting.label } }}
                         />
                         <Typography variant="body2" color="text.secondary">
                           {v === true || v === "true" ? "On" : "Off"}

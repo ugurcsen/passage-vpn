@@ -89,11 +89,10 @@ class AuthControllerTest {
     assertThatThrownBy(
             () -> controller.login(new AuthController.LoginRequest("alice", "supersecret1")))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
-              assertThat(((ApiException) e).getCode()).isEqualTo("setup_incomplete");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.CONFLICT);
+          assertThat(((ApiException) e).getCode()).isEqualTo("setup_incomplete");
+        });
     verify(authService, never()).login(anyString(), anyString());
   }
 
@@ -106,11 +105,10 @@ class AuthControllerTest {
     assertThatThrownBy(
             () -> controller.login(new AuthController.LoginRequest("alice", "wrongpass1")))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("invalid_credentials");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("invalid_credentials");
+        });
   }
 
   @Test
@@ -131,11 +129,10 @@ class AuthControllerTest {
 
     assertThatThrownBy(() -> controller.mfa(new AuthController.MfaRequest("stale", "123456")))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("mfa_challenge_invalid");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("mfa_challenge_invalid");
+        });
   }
 
   @Test
@@ -183,11 +180,10 @@ class AuthControllerTest {
 
     assertThatThrownBy(() -> controller.refresh(new AuthController.RefreshRequest("stale")))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("invalid_token");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("invalid_token");
+        });
   }
 
   @Test
@@ -239,11 +235,10 @@ class AuthControllerTest {
   void meRejectsMissingAuthentication() {
     assertThatThrownBy(() -> controller.me(null))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("unauthorized");
+        });
     verify(authService, never()).me(anyString());
   }
 
@@ -255,11 +250,10 @@ class AuthControllerTest {
 
     assertThatThrownBy(() -> controller.me(authentication))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
-              assertThat(((ApiException) e).getCode()).isEqualTo("invalid_token");
-            });
+        .satisfies(e -> {
+          assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+          assertThat(((ApiException) e).getCode()).isEqualTo("invalid_token");
+        });
   }
 
   private User meUser() {

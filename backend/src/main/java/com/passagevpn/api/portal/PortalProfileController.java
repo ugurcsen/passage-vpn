@@ -38,13 +38,9 @@ public class PortalProfileController {
   @GetMapping
   public List<ProfileTypeDto> list() {
     return Arrays.stream(ProfileType.values())
-        .map(
-            type ->
-                ProfileTypeDto.from(
-                    type,
-                    profileService.portalAllows(type),
-                    isAvailable(type),
-                    servingDaemons(type)))
+        .map(type ->
+            ProfileTypeDto.from(
+                type, profileService.portalAllows(type), isAvailable(type), servingDaemons(type)))
         .toList();
   }
 
@@ -75,16 +71,15 @@ public class PortalProfileController {
   /** The enabled daemons serving this profile type, mapped to the portal-facing option shape. */
   private List<ProfileDaemonDto> servingDaemons(ProfileType type) {
     return daemonService.findAllForProfile(type).stream()
-        .map(
-            d ->
-                new ProfileDaemonDto(
-                    d.getDaemonIndex(),
-                    d.getName(),
-                    d.getPort(),
-                    d.getProto().name(),
-                    d.isFullTunnel(),
-                    d.getExtraRoutes(),
-                    daemonService.effectiveAdminHost(d)))
+        .map(d ->
+            new ProfileDaemonDto(
+                d.getDaemonIndex(),
+                d.getName(),
+                d.getPort(),
+                d.getProto().name(),
+                d.isFullTunnel(),
+                d.getExtraRoutes(),
+                daemonService.effectiveAdminHost(d)))
         .toList();
   }
 

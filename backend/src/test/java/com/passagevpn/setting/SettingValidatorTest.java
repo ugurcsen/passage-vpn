@@ -86,24 +86,20 @@ class SettingValidatorTest {
 
   @Test
   void acceptsKnownPortalProfileTypes() {
-    assertThatCode(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "AUTO_LOGIN")))
+    assertThatCode(() ->
+            SettingValidator.validate(
+                SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "AUTO_LOGIN")))
         .doesNotThrowAnyException();
-    assertThatCode(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, "SERVER_LOCKED,GENERIC"))
+    assertThatCode(() ->
+            SettingValidator.validate(SettingKeys.PORTAL_PROFILE_TYPES, "SERVER_LOCKED,GENERIC"))
         .doesNotThrowAnyException();
   }
 
   @Test
   void rejectsUnknownPortalProfileTypes() {
-    assertThatThrownBy(
-            () ->
-                SettingValidator.validate(
-                    SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "BOGUS")))
+    assertThatThrownBy(() ->
+            SettingValidator.validate(
+                SettingKeys.PORTAL_PROFILE_TYPES, List.of("USER_LOCKED", "BOGUS")))
         .isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> SettingValidator.validate(SettingKeys.PORTAL_PROFILE_TYPES, "NOPE"))
         .isInstanceOf(ApiException.class);

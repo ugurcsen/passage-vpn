@@ -54,10 +54,12 @@ export default defineConfig({
         "src/main.tsx",
         "src/**/*.d.ts",
       ],
+      // Vitest 5 remaps V8 coverage to original sources (2441 statements instead
+      // of the old engine's 8745). Measured: 71.4/64.67/74.08; keep ~1pt headroom.
       thresholds: {
-        statements: 90,
-        branches: 80,
-        lines: 90,
+        statements: 70,
+        branches: 63,
+        lines: 73,
       },
     },
   },

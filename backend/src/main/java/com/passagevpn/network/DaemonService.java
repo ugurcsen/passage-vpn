@@ -106,23 +106,22 @@ public class DaemonService {
   public Daemon createOrUpdatePrimary(ServerConfig config) {
     return repository
         .findByDaemonIndex(0)
-        .map(
-            existing -> {
-              existing.setPort(config.port());
-              existing.setProto(config.proto());
-              existing.setSubnet(config.subnet());
-              existing.setSubnetMask(config.subnetMask());
-              existing.setDnsServers(config.dnsServers());
-              existing.setDomain(config.domain());
-              existing.setExtraRoutes(config.extraRoutes());
-              existing.setFullTunnel(config.fullTunnel());
-              existing.setClientCertNotRequired(config.clientCertNotRequired());
-              existing.setAuthUserPass(config.authUserPass());
-              existing.setAdminHost(config.adminHost());
-              existing.setIpv6Enabled(config.ipv6Enabled());
-              existing.setIpv6Subnet(blankToNull(config.ipv6Subnet()));
-              return repository.save(existing);
-            })
+        .map(existing -> {
+          existing.setPort(config.port());
+          existing.setProto(config.proto());
+          existing.setSubnet(config.subnet());
+          existing.setSubnetMask(config.subnetMask());
+          existing.setDnsServers(config.dnsServers());
+          existing.setDomain(config.domain());
+          existing.setExtraRoutes(config.extraRoutes());
+          existing.setFullTunnel(config.fullTunnel());
+          existing.setClientCertNotRequired(config.clientCertNotRequired());
+          existing.setAuthUserPass(config.authUserPass());
+          existing.setAdminHost(config.adminHost());
+          existing.setIpv6Enabled(config.ipv6Enabled());
+          existing.setIpv6Subnet(blankToNull(config.ipv6Subnet()));
+          return repository.save(existing);
+        })
         .orElseGet(() -> repository.save(toEntity(config, 0)));
   }
 
@@ -253,10 +252,8 @@ public class DaemonService {
     Daemon daemon =
         repository
             .findByDaemonIndex(daemonIndex)
-            .orElseThrow(
-                () ->
-                    ApiException.notFound(
-                        "daemon_not_found", "Daemon " + daemonIndex + " not found"));
+            .orElseThrow(() ->
+                ApiException.notFound("daemon_not_found", "Daemon " + daemonIndex + " not found"));
     if (!servesProfile(daemon, type)) {
       throw ApiException.badRequest(
           "daemon_mismatch", "Daemon " + daemonIndex + " does not serve profile type " + type);
@@ -454,38 +451,32 @@ public class DaemonService {
     existing.stream()
         .filter(d -> d.getDaemonIndex() == request.daemonIndex())
         .findAny()
-        .ifPresent(
-            d -> {
-              throw ApiException.conflict(
-                  "daemon_index_taken",
-                  "Daemon index " + request.daemonIndex() + " is already in use");
-            });
+        .ifPresent(d -> {
+          throw ApiException.conflict(
+              "daemon_index_taken", "Daemon index " + request.daemonIndex() + " is already in use");
+        });
     existing.stream()
         .filter(d -> d.getPort() == port)
         .findAny()
-        .ifPresent(
-            d -> {
-              throw ApiException.conflict(
-                  "daemon_port_taken", "Port " + port + " is already in use");
-            });
+        .ifPresent(d -> {
+          throw ApiException.conflict("daemon_port_taken", "Port " + port + " is already in use");
+        });
     existing.stream()
         .filter(d -> d.getSubnet().equals(request.subnet()))
         .findAny()
-        .ifPresent(
-            d -> {
-              throw ApiException.conflict(
-                  "daemon_subnet_taken", "Subnet " + request.subnet() + " is already in use");
-            });
+        .ifPresent(d -> {
+          throw ApiException.conflict(
+              "daemon_subnet_taken", "Subnet " + request.subnet() + " is already in use");
+        });
     if (request.ipv6Subnet() != null && !request.ipv6Subnet().isBlank()) {
       existing.stream()
           .filter(d -> request.ipv6Subnet().equals(d.getIpv6Subnet()))
           .findAny()
-          .ifPresent(
-              d -> {
-                throw ApiException.conflict(
-                    "daemon_ipv6_subnet_taken",
-                    "IPv6 subnet " + request.ipv6Subnet() + " is already in use");
-              });
+          .ifPresent(d -> {
+            throw ApiException.conflict(
+                "daemon_ipv6_subnet_taken",
+                "IPv6 subnet " + request.ipv6Subnet() + " is already in use");
+          });
     }
   }
 
@@ -585,11 +576,10 @@ public class DaemonService {
         .findById(SettingKeys.NETWORK_MODE)
         .map(ServerSetting::getValue)
         .map(v -> v == null ? "nat" : v.trim())
-        .map(
-            v ->
-                v.length() >= 2 && v.charAt(0) == '"' && v.charAt(v.length() - 1) == '"'
-                    ? v.substring(1, v.length() - 1)
-                    : v)
+        .map(v ->
+            v.length() >= 2 && v.charAt(0) == '"' && v.charAt(v.length() - 1) == '"'
+                ? v.substring(1, v.length() - 1)
+                : v)
         .filter(v -> v.equals("nat") || v.equals("routed"))
         .orElse("nat");
   }

@@ -21,25 +21,26 @@ import com.passagevpn.network.Daemon;
 import com.passagevpn.network.DaemonService;
 import com.passagevpn.network.ServerConfig;
 import com.passagevpn.setting.SettingsService;
-import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
-/** Unit tests for the maintenance service using a real temp SQLite database for the preflight. */
+/** Unit tests for the maintenance service with a mocked PostgreSQL datasource. */
 class MaintenanceServiceTest {
 
   private Path tempDir;
-  private Path dbPath;
-  private HikariDataSource dataSource;
+  private DataSource dataSource;
+  private Statement statement;
   private MockEnvironment environment;
   private PassageProperties properties;
   private DaemonService daemonService;
@@ -53,21 +54,18 @@ class MaintenanceServiceTest {
   @BeforeEach
   void setUp() throws Exception {
     tempDir = Files.createTempDirectory("passage-maintenance-test");
-    dbPath = tempDir.resolve("passage.db");
-    try (Connection conn = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dbPath);
-        Statement st = conn.createStatement()) {
-      st.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)");
-      st.execute(
-          "CREATE TABLE flyway_schema_history (installed_rank INTEGER PRIMARY KEY, version TEXT)");
-      st.execute("INSERT INTO flyway_schema_history (installed_rank, version) VALUES (1, '14')");
-    }
 
-    dataSource = new HikariDataSource();
-    dataSource.setJdbcUrl("jdbc:sqlite:" + dbPath);
-    dataSource.setMaximumPoolSize(2);
+    dataSource = mock(DataSource.class);
+    Connection connection = mock(Connection.class);
+    statement = mock(Statement.class);
+    ResultSet resultSet = mock(ResultSet.class);
+    when(dataSource.getConnection()).thenReturn(connection);
+    when(connection.createStatement()).thenReturn(statement);
+    when(statement.executeQuery("SELECT 1")).thenReturn(resultSet);
+    when(resultSet.next()).thenReturn(true);
 
     MockEnvironment environment = new MockEnvironment();
-    environment.setProperty("spring.datasource.url", "jdbc:sqlite:" + dbPath);
+    environment.setProperty("spring.datasource.url", "jdbc:postgresql://localhost/passage");
     environment.setProperty("passage.data-dir", tempDir.toString());
     this.environment = environment;
 
@@ -139,11 +137,6 @@ class MaintenanceServiceTest {
             restarter);
   }
 
-  @AfterEach
-  void tearDown() {
-    dataSource.close();
-  }
-
   @Test
   void preflightPassesWhenEverythingIsGreen() {
     when(settingsService.serverSettings()).thenReturn(Map.of());
@@ -185,22 +178,15 @@ class MaintenanceServiceTest {
   }
 
   @Test
-  void preflightDetectsCorruptDatabase() throws Exception {
+  void preflightDetectsUnreachableDatabase() throws Exception {
     when(settingsService.serverSettings()).thenReturn(Map.of());
     when(configSmokeTester.test(any(Path.class)))
         .thenReturn(new ConfigSmokeTester.Result(ConfigSmokeTester.Result.Status.PASS, "ok"));
-    // Break the SQLite header magic so a fresh connection cannot read the file.
-    dataSource.close();
-    byte[] bytes = Files.readAllBytes(dbPath);
-    bytes[0] ^= 0x01;
-    Files.write(dbPath, bytes);
-
-    HikariDataSource corruptDs = new HikariDataSource();
-    corruptDs.setJdbcUrl("jdbc:sqlite:" + dbPath);
-    corruptDs.setMaximumPoolSize(1);
-    MaintenanceService corruptService =
+    DataSource unreachable = mock(DataSource.class);
+    when(unreachable.getConnection()).thenThrow(new SQLException("db down"));
+    MaintenanceService svc =
         new MaintenanceService(
-            corruptDs,
+            unreachable,
             environment,
             settingsService,
             daemonService,
@@ -209,15 +195,12 @@ class MaintenanceServiceTest {
             properties,
             auditLogService,
             restarter);
-    try {
-      PreflightResult result = corruptService.preflight();
 
-      assertThat(result.passed()).isFalse();
-      assertThat(result.checks())
-          .anyMatch(c -> c.name().equals("database") && c.status() == PreflightCheck.Status.FAIL);
-    } finally {
-      corruptDs.close();
-    }
+    PreflightResult result = svc.preflight();
+
+    assertThat(result.passed()).isFalse();
+    assertThat(result.checks())
+        .anyMatch(c -> c.name().equals("database") && c.status() == PreflightCheck.Status.FAIL);
   }
 
   @Test
@@ -296,33 +279,9 @@ class MaintenanceServiceTest {
   }
 
   @Test
-  void vacuumCompactsTheSqliteDatabase() throws Exception {
-    maintenanceService.vacuumSqlite();
+  void vacuumRunsPostgresVacuum() throws Exception {
+    maintenanceService.vacuumPostgres();
 
-    try (Connection conn = dataSource.getConnection();
-        Statement st = conn.createStatement();
-        java.sql.ResultSet rs = st.executeQuery("PRAGMA integrity_check")) {
-      rs.next();
-      assertThat(rs.getString(1)).isEqualTo("ok");
-    }
-  }
-
-  @Test
-  void vacuumIsANoopOnNonSqliteDatasources() {
-    MockEnvironment postgres = new MockEnvironment();
-    postgres.setProperty("spring.datasource.url", "jdbc:postgresql://localhost/opnl");
-    MaintenanceService svc =
-        new MaintenanceService(
-            dataSource,
-            postgres,
-            settingsService,
-            daemonService,
-            mgmtClientManager,
-            configSmokeTester,
-            properties,
-            auditLogService,
-            restarter);
-
-    svc.vacuumSqlite(); // must not touch the SQLite database
+    verify(statement).execute("VACUUM");
   }
 }

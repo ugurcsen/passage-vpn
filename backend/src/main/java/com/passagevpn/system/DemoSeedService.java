@@ -381,10 +381,8 @@ public class DemoSeedService {
     }
     ruleRepository.findAll().stream()
         .filter(rule -> rule.getTargetType() == AccessRule.TargetType.GLOBAL)
-        .filter(
-            rule ->
-                "10.8.0.0/24".equals(rule.getDstCidr())
-                    || "git.internal".equals(rule.getDstDomain()))
+        .filter(rule ->
+            "10.8.0.0/24".equals(rule.getDstCidr()) || "git.internal".equals(rule.getDstDomain()))
         .forEach(ruleRepository::delete);
     settingsService.deleteServerSetting(DEMO_SEEDED_KEY);
   }
@@ -416,11 +414,9 @@ public class DemoSeedService {
         .keySet()
         .forEach(key -> settingsService.deleteGroupSetting(id, key));
     ruleRepository.findAll().stream()
-        .filter(
-            rule ->
-                (rule.getTargetType() == AccessRule.TargetType.GROUP
-                        && id.equals(rule.getTargetId()))
-                    || id.equals(rule.getDstGroupId()))
+        .filter(rule ->
+            (rule.getTargetType() == AccessRule.TargetType.GROUP && id.equals(rule.getTargetId()))
+                || id.equals(rule.getDstGroupId()))
         .forEach(ruleRepository::delete);
     groupRepository.delete(group);
   }

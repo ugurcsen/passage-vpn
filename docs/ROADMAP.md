@@ -146,11 +146,9 @@ Work started under M3 has been split: completed items shipped in
       openvpn container, registering/heartbeating to the central backend via
       `/internal/node/*` (network-restricted, `PASSAGE_INTERNAL_TOKEN`).
       `application-agent.yml`.
-- [x] **5.4 PostgreSQL profile validation** — end-to-end validation of
-      `docker-compose.postgres.yml` + `application-postgres.yml`; all Flyway
-      migrations V1–V17 (minus the never-created V13) apply on
-      Postgres via the dedicated `db/migration-postgresql` set; a
-      `MigrationParityTest` guards version parity and SQLite-only idioms.
+- [x] **5.4 PostgreSQL validation** — PostgreSQL is now the only supported
+      database; Flyway migrations V1–V22 live in `db/migration` and Spring
+      integration tests run against a Testcontainers Postgres instance.
 - [x] **5.5 Release** — `v0.1.0-alpha.16` tag + `RELEASE_NOTES.md` entry.
 
 ## M6 — Release Hardening — TARGET `v0.1.0-beta.1`

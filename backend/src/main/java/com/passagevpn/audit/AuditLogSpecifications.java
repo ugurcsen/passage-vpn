@@ -11,7 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 /**
  * Dynamic filter predicates for the audit trail search. Each optional filter contributes a
  * predicate only when present; the AND-combination is built with the Criteria API so no nullable
- * bind parameters are ever sent to the database (portable across SQLite and PostgreSQL).
+ * bind parameters are ever sent to the database (portable across Hibernate dialects).
  */
 public final class AuditLogSpecifications {
 

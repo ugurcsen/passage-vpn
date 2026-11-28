@@ -11,10 +11,10 @@ The panel is a set of cooperating containers deployed with Docker Compose:
 
 | Component | Role |
 |---|---|
-| `backend` | Spring Boot 3.5 application: web API, PKI, config generation, monitoring, access control, node registry. Java 25, Gradle (Kotlin DSL), JPA + Hibernate, SQLite (WAL) with a portable PostgreSQL profile. |
+| `backend` | Spring Boot 3.5 application: web API, PKI, config generation, monitoring, access control, node registry. Java 25, Gradle (Kotlin DSL), JPA + Hibernate, PostgreSQL. |
 | `frontend` | React 18 + TypeScript SPA served by nginx; static bundle that calls `/api/**`, `/api/portal/**` and consumes `/ws` WebSocket events. Vite build. |
 | `openvpn` | Alpine container running OpenVPN 2.7 (one daemon per generated config), Easy-RSA 3.1 (hosted in the backend via subprocess), dnsmasq (VPN DNS + domain pinning) and the iptables/ip6tables firewall that enforces access rules. Requires `NET_ADMIN`. |
-| `db` | Not a separate container for SQLite — the database is a file in the shared `passage-data` volume. A PostgreSQL profile (`PASSAGE_PROFILE=postgres`) swaps in a real database service. |
+| `db` | PostgreSQL 16 container with the `passage-postgres` volume. Set `PASSAGE_DB_URL` to an external server to skip it. |
 | `passage-agent` | Optional (compose `--profile node`): the backend's `agent` Spring profile running on a remote gateway node; registers and heartbeats to the central backend and pulls + provisions its config bundle (daemon configs, PKI incl. the CRL, CCD, scripts, dnsmasq) so the node's daemons appear in the panel and run like the local ones. |
 
 ```
@@ -49,7 +49,8 @@ The panel is a set of cooperating containers deployed with Docker Compose:
 
 All state that must survive restarts lives in Docker volumes:
 
-- `passage-data` — SQLite database (`passage.db`), backups.
+- `passage-postgres` — PostgreSQL data directory.
+- `passage-data` — backups and runtime files.
 - `passage-pki` — Easy-RSA PKI (`pki/run`), CA, issued certificates, CRL.
 - `passage-ccd` — per-user client-config-dir files (static IPs, pushed options).
 - `passage-config` — generated `daemon-N.conf` files plus `dnsmasq.d/*.conf`;
@@ -333,12 +334,10 @@ above.
 
 ## 7. Storage
 
-- **SQLite** is the default: single file with WAL, foreign keys on, busy
-  timeout. Repositories use JPQL/Criteria only so a PostgreSQL switch stays
-  trivial (dedicated `db/migration-postgresql` set + `MigrationParityTest`).
+- **PostgreSQL** is the only supported database. Repositories use JPQL/Criteria only.
 - Settings (server/group/user) are stored as JSON strings in TEXT columns via a
-  Jackson converter — never SQLite `JSON` type.
-- Flyway migrations version both SQLite and PostgreSQL paths (V1–V17).
+  Jackson converter.
+- Flyway migrations (V1–V22) live in `db/migration` and run on every boot.
 
 ## 8. Deployment and operations
 

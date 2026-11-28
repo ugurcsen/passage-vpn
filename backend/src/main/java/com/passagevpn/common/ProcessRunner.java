@@ -44,15 +44,13 @@ public class ProcessRunner {
       List<String> stdout = new ArrayList<>();
       List<String> stderr = new ArrayList<>();
       Thread outThread =
-          Thread.startVirtualThread(
-              () ->
-                  IOUtils.lineIterator(process.getInputStream(), StandardCharsets.UTF_8)
-                      .forEachRemaining(stdout::add));
+          Thread.startVirtualThread(() ->
+              IOUtils.lineIterator(process.getInputStream(), StandardCharsets.UTF_8)
+                  .forEachRemaining(stdout::add));
       Thread errThread =
-          Thread.startVirtualThread(
-              () ->
-                  IOUtils.lineIterator(process.getErrorStream(), StandardCharsets.UTF_8)
-                      .forEachRemaining(stderr::add));
+          Thread.startVirtualThread(() ->
+              IOUtils.lineIterator(process.getErrorStream(), StandardCharsets.UTF_8)
+                  .forEachRemaining(stderr::add));
 
       boolean finished = process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS);
       if (!finished) {

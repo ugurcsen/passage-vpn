@@ -7,7 +7,6 @@
 #   Options:
 #     --mode=build|release   build locally (needs full repo) or pull prebuilt
 #     --tag=vX.Y.Z           image tag for release mode (default: latest)
-#     --profile=sqlite|postgres
 #     --reset                wipe volumes and runtime data before installing
 #     -y, --yes              non-interactive: answer yes to all prompts
 #     -h, --help             show this help
@@ -26,7 +25,6 @@ fail()  { echo -e "${RED}[error]${NC} $*"; exit 1; }
 RESET=0
 MODE=""
 TAG=""
-PROFILE=""
 YES=0
 
 for arg in "$@"; do
@@ -34,7 +32,6 @@ for arg in "$@"; do
     --reset) RESET=1 ;;
     --mode=*) MODE="${arg#*=}" ;;
     --tag=*) TAG="${arg#*=}" ;;
-    --profile=*) PROFILE="${arg#*=}" ;;
     -y|--yes) YES=1 ;;
     -h|--help)
       cat <<'EOF'
@@ -49,7 +46,6 @@ Options:
   --mode=build|release   build images locally (needs the full repo) or
                          pull prebuilt images from the registry
   --tag=vX.Y.Z           image tag for release mode (default: latest)
-  --profile=sqlite|postgres
   --reset                wipe volumes and runtime data before installing
   -y, --yes              non-interactive: answer yes to all prompts
   -h, --help             show this help
@@ -151,28 +147,6 @@ if [ "$MODE" = "release" ] && [ -z "$TAG" ]; then
 fi
 [ "$MODE" = "release" ] && export PASSAGE_IMAGE_TAG="$TAG"
 
-# ---------- profile ----------
-if [ -z "$PROFILE" ]; then
-  if [ "$INTERACTIVE" = "1" ]; then
-    echo
-    info "Database profile:"
-    echo "  1) SQLite (default) — zero config, file-based"
-    echo "  2) PostgreSQL — managed database container, or remote via PASSAGE_DB_URL in .env"
-    ask "Choice" "1"
-    case "$REPLY" in
-      2|postgres|PostgreSQL) PROFILE=postgres ;;
-      *) PROFILE=sqlite ;;
-    esac
-  else
-    PROFILE=sqlite
-  fi
-fi
-
-case "$PROFILE" in
-  sqlite|postgres) ;;
-  *) fail "Unknown profile '$PROFILE' (expected sqlite or postgres)." ;;
-esac
-
 # ---------- reset detection ----------
 if [ "$RESET" = "0" ] && [ "$INTERACTIVE" = "1" ]; then
   if [ -d data ] || { docker compose ps -q 2>/dev/null | grep -q .; }; then
@@ -188,7 +162,7 @@ echo
 info "================= Installation summary =================="
 printf "  %-10s : %s\n" "Mode" "$([ "$MODE" = "build" ] && echo "build from source" || echo "release (pull prebuilt images)")"
 [ "$MODE" = "release" ] && printf "  %-10s : %s\n" "Image tag" "$TAG"
-printf "  %-10s : %s\n" "Database" "$PROFILE"
+printf "  %-10s : %s\n" "Database" "PostgreSQL (compose-managed or remote via PASSAGE_DB_URL)"
 printf "  %-10s : %s\n" "Reset" "$([ "$RESET" = "1" ] && echo "yes" || echo "no")"
 info "========================================================="
 if [ "$INTERACTIVE" = "1" ] && ! confirm "Proceed with the installation?" "1"; then
@@ -290,20 +264,9 @@ patch_stale_network() {
 patch_stale_network
 
 # ---------- build & start ----------
-info "Starting services (mode=$MODE, profile=$PROFILE) ..."
+info "Starting services (mode=$MODE) ..."
 COMPOSE_CMD="docker compose"
-if [ "$PROFILE" = "postgres" ]; then
-  export PASSAGE_PROFILE=postgres
-  # Remote PostgreSQL: PASSAGE_DB_URL in .env points at an external server — run a plain
-  # 'docker compose up' (the base compose passes the PASSAGE_* variables through).
-  # Local managed database: empty/default URL targets the compose 'db' service, so the
-  # override file (which also wires up depends_on) is required.
-  DB_URL="$(grep -E '^PASSAGE_DB_URL=' .env 2>/dev/null | head -1 | cut -d= -f2- || true)"
-  case "$DB_URL" in
-    ""|jdbc:postgresql://db:*) COMPOSE_CMD="$COMPOSE_CMD -f docker-compose.yml -f docker-compose.postgres.yml" ;;
-    *) : ;; # remote PostgreSQL: base compose only, no db container
-  esac
-fi
+export PASSAGE_PROFILE=postgres
 
 # Helper hints adapt to the environment: a full checkout has the Makefile; the
 # deploy-only release tarball (no Makefile) falls back to docker compose.

@@ -39,7 +39,7 @@ class ConfigReportServiceTest {
     userRepository = mock(UserRepository.class);
     groupRepository = mock(GroupRepository.class);
     MockEnvironment environment = new MockEnvironment();
-    environment.setProperty("spring.datasource.url", "jdbc:sqlite:./data/passage.db");
+    environment.setProperty("spring.datasource.url", "jdbc:postgresql://localhost/passage");
     reportService =
         new ConfigReportService(
             settingsService,
@@ -94,7 +94,7 @@ class ConfigReportServiceTest {
     ConfigReportDto report = reportService.report();
 
     assertThat(report.brand()).isEqualTo("PassageVPN");
-    assertThat(report.dbType()).isEqualTo("sqlite");
+    assertThat(report.dbType()).isEqualTo("postgresql");
     assertThat(report.serverSettings()).containsEntry("network_mode", "nat");
     assertThat(report.daemons()).hasSize(2);
     assertThat(report.daemons().get(0).name()).isEqualTo("Primary");

@@ -102,46 +102,41 @@ class UserAdminServiceTest {
     when(groupScope.isAdmin(any()))
         .thenAnswer(inv -> ((User) inv.getArgument(0)).getRole() == User.Role.ADMIN);
     when(groupScope.scopedUserIds(any()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor.getRole() == User.Role.ADMIN ? null : Set.of("u2");
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor.getRole() == User.Role.ADMIN ? null : Set.of("u2");
+        });
     when(groupScope.managesUser(any(), any()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor.getRole() == User.Role.ADMIN || "u2".equals(inv.getArgument(1));
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor.getRole() == User.Role.ADMIN || "u2".equals(inv.getArgument(1));
+        });
     when(groupScope.managesGroup(any(), anyString()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1));
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1));
+        });
   }
 
   @Test
   void createUserRejectsDuplicateUsername() {
     when(userRepository.existsByUsername("bob")).thenReturn(true);
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    admin(),
-                    new UserCreateRequest(
-                        "bob", "supersecret1", null, null, User.Role.USER, null, null)))
+    assertThatThrownBy(() ->
+            service.createUser(
+                admin(),
+                new UserCreateRequest(
+                    "bob", "supersecret1", null, null, User.Role.USER, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("username_taken"));
   }
 
   @Test
   void groupAdminCannotGrantAdminRole() {
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    groupAdmin(),
-                    new UserCreateRequest(
-                        "bob", "supersecret1", null, null, User.Role.ADMIN, null, null)))
+    assertThatThrownBy(() ->
+            service.createUser(
+                groupAdmin(),
+                new UserCreateRequest(
+                    "bob", "supersecret1", null, null, User.Role.ADMIN, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("forbidden"));
     verify(userRepository, never()).save(any());
@@ -149,18 +144,11 @@ class UserAdminServiceTest {
 
   @Test
   void groupAdminCannotGrantGroupAdminRole() {
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    groupAdmin(),
-                    new UserCreateRequest(
-                        "bob",
-                        "supersecret1",
-                        null,
-                        null,
-                        User.Role.GROUP_ADMIN,
-                        null,
-                        List.of("g1"))))
+    assertThatThrownBy(() ->
+            service.createUser(
+                groupAdmin(),
+                new UserCreateRequest(
+                    "bob", "supersecret1", null, null, User.Role.GROUP_ADMIN, null, List.of("g1"))))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("forbidden"));
     verify(userRepository, never()).save(any());
@@ -168,12 +156,11 @@ class UserAdminServiceTest {
 
   @Test
   void createGroupAdminWithoutManagedGroupsIsRejected() {
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    admin(),
-                    new UserCreateRequest(
-                        "dave", "supersecret1", null, null, User.Role.GROUP_ADMIN, null, null)))
+    assertThatThrownBy(() ->
+            service.createUser(
+                admin(),
+                new UserCreateRequest(
+                    "dave", "supersecret1", null, null, User.Role.GROUP_ADMIN, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(
             e -> assertThat(((ApiException) e).getCode()).isEqualTo("admin_groups_required"));
@@ -185,11 +172,10 @@ class UserAdminServiceTest {
     java.util.concurrent.atomic.AtomicReference<User> saved =
         new java.util.concurrent.atomic.AtomicReference<>();
     when(userRepository.save(any()))
-        .thenAnswer(
-            inv -> {
-              saved.set(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          saved.set(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
     when(userRepository.findById(any())).thenAnswer(inv -> Optional.ofNullable(saved.get()));
     when(userRepository.existsByUsername(any())).thenReturn(false);
     when(groupRepository.findById("g1"))
@@ -537,11 +523,10 @@ class UserAdminServiceTest {
     java.util.concurrent.atomic.AtomicReference<User> saved =
         new java.util.concurrent.atomic.AtomicReference<>();
     when(userRepository.save(any()))
-        .thenAnswer(
-            inv -> {
-              saved.set(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          saved.set(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
     when(userRepository.findById(any())).thenAnswer(inv -> Optional.ofNullable(saved.get()));
     service.createUser(
         admin(),
@@ -557,11 +542,10 @@ class UserAdminServiceTest {
         new java.util.concurrent.atomic.AtomicReference<>();
     when(userRepository.existsByUsername(any())).thenReturn(false);
     when(userRepository.save(any()))
-        .thenAnswer(
-            inv -> {
-              saved.set(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          saved.set(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
     when(userRepository.findById(any())).thenAnswer(inv -> Optional.ofNullable(saved.get()));
     when(groupRepository.findById("g1"))
         .thenReturn(
@@ -579,24 +563,22 @@ class UserAdminServiceTest {
 
   @Test
   void createUserRejectsOutOfScopeGroup() {
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    groupAdmin(),
-                    new UserCreateRequest(
-                        "dave", "supersecret1", null, null, User.Role.USER, List.of("g2"), null)))
+    assertThatThrownBy(() ->
+            service.createUser(
+                groupAdmin(),
+                new UserCreateRequest(
+                    "dave", "supersecret1", null, null, User.Role.USER, List.of("g2"), null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("forbidden"));
   }
 
   @Test
   void createUserRejectsUnknownGroup() {
-    assertThatThrownBy(
-            () ->
-                service.createUser(
-                    admin(),
-                    new UserCreateRequest(
-                        "dave", "supersecret1", null, null, User.Role.USER, List.of("g9"), null)))
+    assertThatThrownBy(() ->
+            service.createUser(
+                admin(),
+                new UserCreateRequest(
+                    "dave", "supersecret1", null, null, User.Role.USER, List.of("g9"), null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("group_not_found"));
   }
@@ -660,12 +642,11 @@ class UserAdminServiceTest {
     when(userRepository.findById("admin1")).thenReturn(Optional.of(admin()));
     when(userRepository.countByRole(User.Role.ADMIN)).thenReturn(1L);
 
-    assertThatThrownBy(
-            () ->
-                service.updateUser(
-                    admin(),
-                    "admin1",
-                    new UserUpdateRequest(null, null, User.Role.USER, null, null, null, null)))
+    assertThatThrownBy(() ->
+            service.updateUser(
+                admin(),
+                "admin1",
+                new UserUpdateRequest(null, null, User.Role.USER, null, null, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("last_admin"));
   }
@@ -675,12 +656,9 @@ class UserAdminServiceTest {
     when(userRepository.findById("admin1")).thenReturn(Optional.of(admin()));
     when(userRepository.countByRole(User.Role.ADMIN)).thenReturn(1L);
 
-    assertThatThrownBy(
-            () ->
-                service.updateUser(
-                    admin(),
-                    "admin1",
-                    new UserUpdateRequest(null, null, null, true, null, null, null)))
+    assertThatThrownBy(() ->
+            service.updateUser(
+                admin(), "admin1", new UserUpdateRequest(null, null, null, true, null, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("last_admin"));
   }
@@ -689,13 +667,11 @@ class UserAdminServiceTest {
   void updateUserToGroupAdminWithoutGroupsIsRejected() {
     when(userRepository.findById("u2")).thenReturn(Optional.of(bob()));
 
-    assertThatThrownBy(
-            () ->
-                service.updateUser(
-                    admin(),
-                    "u2",
-                    new UserUpdateRequest(
-                        null, null, User.Role.GROUP_ADMIN, null, null, null, null)))
+    assertThatThrownBy(() ->
+            service.updateUser(
+                admin(),
+                "u2",
+                new UserUpdateRequest(null, null, User.Role.GROUP_ADMIN, null, null, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(
             e -> assertThat(((ApiException) e).getCode()).isEqualTo("admin_groups_required"));
@@ -730,12 +706,9 @@ class UserAdminServiceTest {
             .build();
     when(userRepository.findById("u1")).thenReturn(Optional.of(alice));
 
-    assertThatThrownBy(
-            () ->
-                service.updateUser(
-                    groupAdmin(),
-                    "u1",
-                    new UserUpdateRequest("X", null, null, null, null, null, null)))
+    assertThatThrownBy(() ->
+            service.updateUser(
+                groupAdmin(), "u1", new UserUpdateRequest("X", null, null, null, null, null, null)))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("forbidden"));
   }

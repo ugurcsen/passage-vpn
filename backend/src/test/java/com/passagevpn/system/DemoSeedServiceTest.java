@@ -137,12 +137,11 @@ class DemoSeedServiceTest {
     when(setupService.complete()).thenReturn(false);
     assertThatThrownBy(() -> service.seed(false))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              ApiException ex = (ApiException) e;
-              assertThat(ex.getCode()).isEqualTo("setup_incomplete");
-              assertThat(ex.getStatus().value()).isEqualTo(400);
-            });
+        .satisfies(e -> {
+          ApiException ex = (ApiException) e;
+          assertThat(ex.getCode()).isEqualTo("setup_incomplete");
+          assertThat(ex.getStatus().value()).isEqualTo(400);
+        });
     verify(userRepository, never()).save(any());
   }
 
@@ -152,12 +151,11 @@ class DemoSeedServiceTest {
         .thenReturn(Map.of(DemoSeedService.DEMO_SEEDED_KEY, true));
     assertThatThrownBy(() -> service.seed(false))
         .isInstanceOf(ApiException.class)
-        .satisfies(
-            e -> {
-              ApiException ex = (ApiException) e;
-              assertThat(ex.getCode()).isEqualTo("demo_seeded");
-              assertThat(ex.getStatus().value()).isEqualTo(409);
-            });
+        .satisfies(e -> {
+          ApiException ex = (ApiException) e;
+          assertThat(ex.getCode()).isEqualTo("demo_seeded");
+          assertThat(ex.getStatus().value()).isEqualTo(409);
+        });
     verify(userRepository, never()).save(any());
   }
 

@@ -17,14 +17,14 @@ Legend: `[x]` covered, `[~]` partially covered, `[ ]` missing / to add.
 3. Cover every frontend page/flow with a component test where behavior matters.
 4. Verify the OpenVPN integration contract (scripts ↔ `/internal/**`) at the HTTP
    contract level **and** live E2E level (real client handshake on a staging host).
-5. Keep automated tests hermetic (no external services, temp SQLite, mocked subprocesses);
+5. Keep backend tests hermetic (disposable PostgreSQL via Testcontainers, mocked subprocesses);
    run E2E scenarios against a live staging deployment.
 
 ## 2. Test pyramid
 
 ```
             E2E (live staging, scenario catalog)      ~54 scenarios
-           Integration (MockMvc + temp-file SQLite)   some
+           Integration (MockMvc + Testcontainers PG)  some
           Unit: services / engines / DTOs             903 tests
         Component (frontend, RTL + Vitest)            169 tests
 ```
@@ -32,7 +32,7 @@ Legend: `[x]` covered, `[~]` partially covered, `[ ]` missing / to add.
 - **Backend unit**: JUnit 5 + Mockito + AssertJ. Repos mocked; `EasyRsaService` and
   `ProcessRunner` mocked so tests never shell out.
 - **Backend integration**: MockMvc controller slices + `@SpringBootTest` smoke
-  (SQLite + Flyway, temp-file DB).
+  (PostgreSQL Testcontainer + Flyway).
 - **Frontend**: Vitest + React Testing Library + `@testing-library/jest-dom`.
 - **E2E**: live staging host (`65.21.108.250`), real OpenVPN client handshake,
   HTTP probes and browser-driven UI checks (see §6).

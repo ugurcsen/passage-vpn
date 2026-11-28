@@ -8,6 +8,72 @@ Legend: `[x]` released, `[~]` partial.
 
 ---
 
+## v0.2.0 — 2026-11-28
+
+Prepared on `maintenance/dependency-refresh`; no git tag was created in this
+working tree. This is a breaking database and dependency milestone: upgrade
+only after the existing data has been moved to PostgreSQL.
+
+### Breaking: PostgreSQL only
+- SQLite is removed from the runtime, configuration, migrations, tests,
+  compose, installer and docs. There is one Flyway migration set
+  (`db/migration`) and one datasource: `PASSAGE_DB_URL` /
+  `PASSAGE_DB_USER` / `PASSAGE_DB_PASSWORD` against PostgreSQL.
+- `PASSAGE_PROFILE` now defaults to `postgres`;
+  `docker-compose.postgres.yml` and `application-postgres.yml` are removed.
+  The base compose file owns the single `db` service.
+- SQLite installations must be migrated before upgrading. No automated
+  pgloader path is shipped; use the file/DB export-import procedure in
+  `docs/operations.md` and restore into an empty PostgreSQL schema.
+- Backups are now file-only ZIP archives (PKI, generated config, CCD and
+  `manifest.json`). Database dumps are an explicit operator step with
+  `pg_dump` / `pg_restore`; the panel no longer embeds a DB dump.
+
+### Backend and toolchain
+- Spring Boot 4.2.0 on Java 25 with Boot-managed Flyway and modular starters;
+  springdoc 3.2.1, Testcontainers 2.0.5 PostgreSQL integration tests,
+  JJWT 0.13.0, Bouncy Castle 1.87.
+- Gradle 9.9.3, Spotless 8.12.0, JaCoCo 0.8.16, google-java-format 2.0.0.
+- Boot 4 Tomcat and Jackson API migrations are applied; Jackson 2 defaults
+  are enabled explicitly to preserve the previous primitive-field behavior.
+
+### Frontend
+- React 19.3.1, MUI 7.3.11, MUI X 8.29.x, Vite 7.3.8, TypeScript 5.9.3,
+  ESLint 9.39.5 and `@vitejs/plugin-react` 5.2.0.
+- MUI 7 `Grid size`, MUI X 8 row-selection model and `Switch slotProps.input`
+  migrations are applied; the traffic-chart legend is now read from the chart
+  container because MUI X Charts 8 renders it as HTML outside the SVG.
+- Vitest 5.1.2 with `@vitest/coverage-v8` 5.1.2. The new engine remaps V8 data
+  to original sources (2441 statements instead of the old engine's 8745), so
+  thresholds were recalibrated to statements 70, branches 63, lines 73;
+  measured 71.4 / 64.67 / 74.08. Test count is unchanged at 197.
+
+### Runtimes and CI
+- OpenVPN image pins `openvpn=2.7.9-r0`; frontend runtime pins
+  `nginx=1.30.8-alpine`.
+- Dependabot is enabled; CI now treats `npm audit --audit-level=high` as
+  blocking and adds OWASP Dependency-Check plus Trivy image scans.
+
+### Documentation
+- New `docs/operations.md` covers file backups and `pg_dump` / `pg_restore`;
+  README, installation, configuration, architecture, roadmap and test-plan
+  docs now describe PostgreSQL-only operation.
+
+### Verified
+- Backend in Java 25 Docker with the Docker socket:
+  `./gradlew spotlessApply test jacocoTestCoverageVerification spotlessCheck --no-daemon`
+  → `BUILD SUCCESSFUL`.
+- Frontend in Node 24 Docker: `npm run lint` (0 errors, 2 existing warnings),
+  `npm run build`, `npm run test:coverage` (197/197), `npm audit --audit-level=high`
+  (0 vulnerabilities).
+- `docker compose config --quiet` (base and `--profile node`) valid;
+  `docker compose build backend frontend openvpn` green. Image smoke checks:
+  OpenVPN 2.7.9, nginx 1.30.8, Java 25.0.5.1.
+- OWASP/Trivy scans and the Postgres import dry-run were not executed locally;
+  the CI jobs are configured but first real results come from CI.
+
+---
+
 ## v0.1.0-beta.30 — 2026-08-23
 
 Thirtieth **beta** milestone (SemVer pre-release): adds an informational

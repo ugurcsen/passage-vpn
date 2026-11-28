@@ -104,13 +104,12 @@ public class SettingsService {
     GroupSetting setting =
         groupRepository
             .findByGroupIdAndKey(groupId, key)
-            .orElseGet(
-                () ->
-                    GroupSetting.builder()
-                        .id(java.util.UUID.randomUUID().toString())
-                        .groupId(groupId)
-                        .key(key)
-                        .build());
+            .orElseGet(() ->
+                GroupSetting.builder()
+                    .id(java.util.UUID.randomUUID().toString())
+                    .groupId(groupId)
+                    .key(key)
+                    .build());
     setting.setValue(encode(value));
     groupRepository.save(setting);
   }
@@ -136,13 +135,12 @@ public class SettingsService {
     UserSetting setting =
         userRepository
             .findByUserIdAndKey(userId, key)
-            .orElseGet(
-                () ->
-                    UserSetting.builder()
-                        .id(java.util.UUID.randomUUID().toString())
-                        .userId(userId)
-                        .key(key)
-                        .build());
+            .orElseGet(() ->
+                UserSetting.builder()
+                    .id(java.util.UUID.randomUUID().toString())
+                    .userId(userId)
+                    .key(key)
+                    .build());
     setting.setValue(encode(value));
     userRepository.save(setting);
   }

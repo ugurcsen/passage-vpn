@@ -125,12 +125,11 @@ class ConnectionOrchestratorTest {
     assertThat(result.iptablesApply()).containsExactly("iptables -N PASSAGE_x");
     assertThat(result.iptablesRemove()).containsExactly("iptables -X PASSAGE_x");
     assertThat(connectionRegistry.byVirtualIp("10.8.0.9"))
-        .hasValueSatisfying(
-            s -> {
-              assertThat(s.username()).isEqualTo("alice");
-              assertThat(s.remoteIp()).isEqualTo("1.2.3.4");
-              assertThat(s.daemonName()).isEqualTo("daemon-0");
-            });
+        .hasValueSatisfying(s -> {
+          assertThat(s.username()).isEqualTo("alice");
+          assertThat(s.remoteIp()).isEqualTo("1.2.3.4");
+          assertThat(s.daemonName()).isEqualTo("daemon-0");
+        });
     verify(connectionLogService)
         .sessionStarted("alice", "alice", "10.8.0.9", "1.2.3.4", "daemon-0", null);
   }

@@ -232,13 +232,12 @@ public class NodeRegistryService {
     }
     nodeRepository
         .findByNameIgnoreCase(name)
-        .ifPresent(
-            existing -> {
-              if (!existing.getId().equals(currentId)) {
-                throw ApiException.conflict(
-                    "node_name_exists", "A node named " + name + " already exists");
-              }
-            });
+        .ifPresent(existing -> {
+          if (!existing.getId().equals(currentId)) {
+            throw ApiException.conflict(
+                "node_name_exists", "A node named " + name + " already exists");
+          }
+        });
   }
 
   private String blankToNull(String value) {

@@ -1,4 +1,5 @@
 -- Phase 3: static IPs, certificate bookkeeping, access rules, profile tokens.
+-- PostgreSQL variant: BOOLEAN defaults use TRUE/FALSE literals.
 
 ALTER TABLE users ADD COLUMN static_ip TEXT;
 CREATE UNIQUE INDEX idx_users_static_ip ON users (static_ip);
@@ -26,7 +27,7 @@ CREATE TABLE access_rules (
     dst_cidr    TEXT,
     dst_port    INTEGER,
     priority    INTEGER NOT NULL DEFAULT 100,
-    enabled     BOOLEAN NOT NULL DEFAULT 1,
+    enabled     BOOLEAN NOT NULL DEFAULT TRUE,
     created_at  TIMESTAMP NOT NULL
 );
 CREATE INDEX idx_access_rules_target ON access_rules (target_type, target_id);
@@ -39,6 +40,6 @@ CREATE TABLE profile_tokens (
     expires_at   TIMESTAMP,
     uses_left    INTEGER,
     created_at   TIMESTAMP NOT NULL,
-    revoked      BOOLEAN NOT NULL DEFAULT 0
+    revoked      BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE UNIQUE INDEX uq_profile_tokens_token ON profile_tokens (token);

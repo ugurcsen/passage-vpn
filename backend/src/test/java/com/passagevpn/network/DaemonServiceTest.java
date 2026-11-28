@@ -241,27 +241,26 @@ class DaemonServiceTest {
     when(repository.findByDaemonIndex(0)).thenReturn(Optional.of(primary()));
     when(repository.findAll()).thenReturn(List.of(primary()));
 
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        0,
-                        "dup",
-                        1194,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        null,
-                        false,
-                        null,
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    0,
+                    "dup",
+                    1194,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    null,
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_index_taken");
   }
@@ -271,27 +270,26 @@ class DaemonServiceTest {
     when(repository.findByDaemonIndex(1)).thenReturn(Optional.empty());
     when(repository.findAll()).thenReturn(List.of(primary()));
 
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        1,
-                        "dup",
-                        1194,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        null,
-                        false,
-                        null,
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    1,
+                    "dup",
+                    1194,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    null,
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_port_taken");
   }
@@ -309,27 +307,26 @@ class DaemonServiceTest {
     when(repository.findByDaemonIndex(1)).thenReturn(Optional.empty());
     when(repository.findAll()).thenReturn(List.of(existing));
 
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        1,
-                        "dup6",
-                        1195,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        null,
-                        true,
-                        "fd00:1::/64",
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    1,
+                    "dup6",
+                    1195,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    true,
+                    "fd00:1::/64",
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_ipv6_subnet_taken");
   }
@@ -591,27 +588,26 @@ class DaemonServiceTest {
     when(openvpn.udpRangeStart()).thenReturn(1194);
     when(openvpn.udpRangeEnd()).thenReturn(1196);
 
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        1,
-                        "OutOfRange",
-                        1197,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        null,
-                        false,
-                        null,
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    1,
+                    "OutOfRange",
+                    1197,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    null,
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_port_not_published");
   }
@@ -621,54 +617,52 @@ class DaemonServiceTest {
     when(repository.findByDaemonIndex(0)).thenReturn(Optional.of(primary()));
     when(repository.findAll()).thenReturn(List.of(primary()));
 
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        1,
-                        "Full",
-                        null,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        null,
-                        false,
-                        null,
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    1,
+                    "Full",
+                    null,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    null,
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_port_range_full");
   }
 
   @Test
   void createRemoteNodeDaemonRequiresExplicitPort() {
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new DaemonService.DaemonRequest(
-                        1,
-                        "Remote",
-                        null,
-                        Protocol.udp,
-                        "10.9.0.0",
-                        "255.255.255.0",
-                        List.of(),
-                        null,
-                        List.of(),
-                        true,
-                        false,
-                        true,
-                        null,
-                        "n1",
-                        false,
-                        null,
-                        true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new DaemonService.DaemonRequest(
+                    1,
+                    "Remote",
+                    null,
+                    Protocol.udp,
+                    "10.9.0.0",
+                    "255.255.255.0",
+                    List.of(),
+                    null,
+                    List.of(),
+                    true,
+                    false,
+                    true,
+                    null,
+                    "n1",
+                    false,
+                    null,
+                    true)))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "daemon_port_required");
   }

@@ -94,27 +94,25 @@ public class UserAdminService {
     return users.stream()
         .filter(user -> groupScope.isAdmin(actor) || scopedIds.contains(user.getId()))
         .filter(user -> matches(user, needle))
-        .map(
-            user -> {
-              List<String> names =
-                  byUser.getOrDefault(user.getId(), List.of()).stream()
-                      .map(m -> groupNames.get(m.getId().getGroupId()))
-                      .filter(name -> name != null)
-                      .sorted()
-                      .toList();
-              List<String> adminIds =
-                  byAdmin.getOrDefault(user.getId(), List.of()).stream()
-                      .map(a -> a.getId().getGroupId())
-                      .sorted()
-                      .toList();
-              List<String> adminNames =
-                  adminIds.stream().map(groupNames::get).filter(name -> name != null).toList();
-              Map<String, Object> effective = effectiveByUser.getOrDefault(user.getId(), Map.of());
-              boolean mustChange =
-                  Boolean.TRUE.equals(effective.get(SettingKeys.MUST_CHANGE_PASSWORD));
-              boolean requireMfa = Boolean.TRUE.equals(effective.get(SettingKeys.REQUIRE_MFA));
-              return UserDto.from(user, requireMfa, mustChange, names, adminIds, adminNames);
-            })
+        .map(user -> {
+          List<String> names =
+              byUser.getOrDefault(user.getId(), List.of()).stream()
+                  .map(m -> groupNames.get(m.getId().getGroupId()))
+                  .filter(name -> name != null)
+                  .sorted()
+                  .toList();
+          List<String> adminIds =
+              byAdmin.getOrDefault(user.getId(), List.of()).stream()
+                  .map(a -> a.getId().getGroupId())
+                  .sorted()
+                  .toList();
+          List<String> adminNames =
+              adminIds.stream().map(groupNames::get).filter(name -> name != null).toList();
+          Map<String, Object> effective = effectiveByUser.getOrDefault(user.getId(), Map.of());
+          boolean mustChange = Boolean.TRUE.equals(effective.get(SettingKeys.MUST_CHANGE_PASSWORD));
+          boolean requireMfa = Boolean.TRUE.equals(effective.get(SettingKeys.REQUIRE_MFA));
+          return UserDto.from(user, requireMfa, mustChange, names, adminIds, adminNames);
+        })
         .sorted(java.util.Comparator.comparing(UserDto::username, String.CASE_INSENSITIVE_ORDER))
         .toList();
   }
@@ -134,12 +132,8 @@ public class UserAdminService {
     assertCanManageUser(actor, user);
     List<String> names =
         memberRepository.findById_UserId(id).stream()
-            .map(
-                m ->
-                    groupRepository
-                        .findById(m.getId().getGroupId())
-                        .map(Group::getName)
-                        .orElse(null))
+            .map(m ->
+                groupRepository.findById(m.getId().getGroupId()).map(Group::getName).orElse(null))
             .filter(name -> name != null)
             .toList();
     List<GroupAdminAssignment> assignments = adminAssignmentRepository.findById_UserId(id);

@@ -11,14 +11,9 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -30,47 +25,35 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
-import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 /**
- * Creates, lists, downloads and restores backup archives. Each archive is a ZIP containing a
- * consistent SQLite snapshot ({@code passage.db} via {@code VACUUM INTO}), the PKI, config and CCD
- * trees and a {@code manifest.json}. Archives live under {@code <dataDir>/backups}. Restoring
- * replaces the file assets immediately; a swapped database requires a backend restart.
+ * Creates, lists, imports and restores file-only backup archives (PKI, config, CCD and a manifest).
+ * The PostgreSQL database is managed separately with {@code pg_dump}/{@code pg_restore}; see
+ * docs/operations.md.
  */
 @Slf4j
 @Service
 public class BackupService {
 
   private static final String MANIFEST_FILE = "manifest.json";
-  private static final String DB_ENTRY = "passage.db";
   private static final DateTimeFormatter STAMP =
       DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
   private static final Pattern BACKUP_NAME = Pattern.compile("^[A-Za-z0-9._-]+\\.zip$");
 
-  private final DataSource dataSource;
-  private final Environment environment;
   private final PassageProperties properties;
   private final AuditLogService auditLogService;
   private final ObjectMapper objectMapper;
 
   public BackupService(
-      DataSource dataSource,
-      Environment environment,
-      PassageProperties properties,
-      AuditLogService auditLogService,
-      ObjectMapper objectMapper) {
-    this.dataSource = dataSource;
-    this.environment = environment;
+      PassageProperties properties, AuditLogService auditLogService, ObjectMapper objectMapper) {
     this.properties = properties;
     this.auditLogService = auditLogService;
     this.objectMapper = objectMapper;
   }
 
-  /** Creates a backup archive and returns its metadata. */
+  /** Creates a file-only backup archive and returns its metadata. */
   public synchronized BackupInfo createBackup() {
     Path dir = backupsDir();
     try {
@@ -82,15 +65,10 @@ public class BackupService {
     Path target = dir.resolve(name);
     Path staging = newStaging(dir, "backup-");
     try {
-      Files.createDirectories(staging);
-      boolean sqlite = isSqlite();
-      if (sqlite) {
-        vacuumInto(staging.resolve(DB_ENTRY));
-      }
       copyTree(pkiDir(), staging.resolve("pki"));
       copyTree(configDir(), staging.resolve("config"));
       copyTree(ccdDir(), staging.resolve("ccd"));
-      writeManifest(staging, sqlite);
+      writeManifest(staging);
       zipTree(staging, target);
       log.info("Backup created: {} ({} bytes)", name, Files.size(target));
       auditLogService.record(
@@ -104,7 +82,6 @@ public class BackupService {
       log.warn("Backup failed: {}", e.getMessage());
       throw ApiException.internal("backup_failed", "Backup failed: " + e.getMessage());
     } finally {
-      // The staging tree holds PKI, config and a database snapshot; never leave it behind.
       deleteRecursively(staging);
     }
   }
@@ -117,10 +94,8 @@ public class BackupService {
     }
     try (var stream = Files.list(dir)) {
       stream
-          .filter(
-              p ->
-                  p.getFileName() != null
-                      && BACKUP_NAME.matcher(p.getFileName().toString()).matches())
+          .filter(p ->
+              p.getFileName() != null && BACKUP_NAME.matcher(p.getFileName().toString()).matches())
           .sorted(Comparator.comparing(Path::getFileName).reversed())
           .forEach(p -> backups.add(infoFor(p)));
     } catch (IOException e) {
@@ -141,13 +116,7 @@ public class BackupService {
     return file;
   }
 
-  /**
-   * Stores an uploaded backup archive into the backups directory. The archive is validated before
-   * it is kept: it must be a ZIP containing a {@code manifest.json} or {@code passage.db} marker
-   * and must not contain unsafe paths. A name matching the backup filename pattern is kept;
-   * anything else is renamed to an {@code imported-<stamp>.zip} form. Collisions get a timestamp
-   * suffix.
-   */
+  /** Stores an uploaded archive after checking its ZIP entries for unsafe paths. */
   public synchronized BackupInfo importArchive(InputStream input, String originalName) {
     Path dir = backupsDir();
     try {
@@ -179,44 +148,26 @@ public class BackupService {
     }
   }
 
+  /** Restores file assets only; the PostgreSQL dump must be restored separately. */
   public RestoreResult restore(String name) {
     Path archive = resolveBackup(name);
     Path staging = newStaging(backupsDir(), "restore-");
     try {
-      Files.createDirectories(staging);
       unzip(archive, staging);
-      if (!Files.exists(staging.resolve(DB_ENTRY))
-          && !Files.exists(staging.resolve(MANIFEST_FILE))) {
+      if (!Files.exists(staging.resolve(MANIFEST_FILE))) {
         throw ApiException.badRequest("invalid_backup", "Archive is not a valid passage backup");
       }
       replaceTree(staging.resolve("pki"), pkiDir());
       replaceTree(staging.resolve("config"), configDir());
       replaceTree(staging.resolve("ccd"), ccdDir());
-      boolean replacedDb = false;
-      Path rollback = null;
-      if (isSqlite() && Files.exists(staging.resolve(DB_ENTRY))) {
-        Path snapshot = staging.resolve(DB_ENTRY);
-        validateSnapshot(snapshot);
-        rollback = createRollbackCopy();
-        replaceDatabase(snapshot);
-        replacedDb = true;
-      }
       String message =
-          replacedDb
-              ? "Restored from "
-                  + name
-                  + "; restart the backend for the database swap to take effect. "
-                  + "Previous database preserved at "
-                  + rollback
-              : "Restored file assets from " + name;
-      log.info("Restored backup {} (db replaced: {})", name, replacedDb);
+          "Restored file assets from "
+              + name
+              + ". Restore the PostgreSQL dump separately with pg_restore.";
+      log.info("Restored backup {}", name);
       auditLogService.record(
-          "BACKUP_RESTORE",
-          AuditLogService.CAT_BACKUP,
-          name,
-          "backup",
-          Map.of("dbReplaced", replacedDb, "rollback", String.valueOf(rollback)));
-      return new RestoreResult(replacedDb, message);
+          "BACKUP_RESTORE", AuditLogService.CAT_BACKUP, name, "backup", Map.of());
+      return new RestoreResult(false, message);
     } catch (ApiException e) {
       throw e;
     } catch (Exception e) {
@@ -245,154 +196,6 @@ public class BackupService {
     return Path.of(properties.openvpn().ccdDir());
   }
 
-  private boolean isSqlite() {
-    return environment.getProperty("spring.datasource.url", "").startsWith("jdbc:sqlite:");
-  }
-
-  /** Produces a consistent copy of the live SQLite database via VACUUM INTO. */
-  private void vacuumInto(Path target) {
-    try (Connection connection = dataSource.getConnection();
-        Statement statement = connection.createStatement()) {
-      String escaped = target.toAbsolutePath().toString().replace("'", "''");
-      statement.execute("VACUUM INTO '" + escaped + "'");
-    } catch (Exception e) {
-      throw ApiException.internal(
-          "db_snapshot_failed", "Database snapshot failed: " + e.getMessage());
-    }
-  }
-
-  private Path currentDbPath() {
-    String url = environment.getProperty("spring.datasource.url", "");
-    if (!url.startsWith("jdbc:sqlite:")) {
-      throw ApiException.internal(
-          "unsupported_db", "Database restore requires a SQLite datasource");
-    }
-    String path = url.substring("jdbc:sqlite:".length());
-    int q = path.indexOf('?');
-    if (q >= 0) {
-      path = path.substring(0, q);
-    }
-    return Path.of(path);
-  }
-
-  /**
-   * Replaces the live SQLite database file with a restored snapshot. SQLite WAL mode keeps {@code
-   * -wal}/{@code -shm} sidecar files next to the database; copying the main file over while stale
-   * sidecars remain corrupts the database on the next open, so the sidecars are removed first and
-   * the snapshot is swapped in atomically. A backend restart is still required because the running
-   * pool keeps the previous file open.
-   */
-  private void replaceDatabase(Path snapshot) throws IOException {
-    Path db = currentDbPath();
-    Path temp = Files.createTempFile(db.getParent(), "restore-", ".db");
-    try {
-      Files.copy(snapshot, temp, StandardCopyOption.REPLACE_EXISTING);
-      for (String suffix : List.of("-wal", "-shm")) {
-        Files.deleteIfExists(Path.of(db.toString() + suffix));
-      }
-      try {
-        Files.move(temp, db, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-      } catch (AtomicMoveNotSupportedException e) {
-        Files.move(temp, db, StandardCopyOption.REPLACE_EXISTING);
-      }
-    } finally {
-      Files.deleteIfExists(temp);
-    }
-  }
-
-  /**
-   * Runs the safety checks that must pass before a restored database snapshot is swapped in: an
-   * integrity check, a foreign-key check and a schema-version comparison against the live database.
-   * A mismatch in any of these refuses the restore so the backend never boots against a database it
-   * cannot read (which would otherwise crash-loop under Docker's restart policy).
-   */
-  private void validateSnapshot(Path snapshot) throws IOException {
-    String url = "jdbc:sqlite:" + snapshot.toAbsolutePath();
-    try (Connection connection = java.sql.DriverManager.getConnection(url)) {
-      try (Statement statement = connection.createStatement();
-          ResultSet rs = statement.executeQuery("PRAGMA integrity_check")) {
-        rs.next();
-        if (!"ok".equals(rs.getString(1))) {
-          throw ApiException.badRequest(
-              "corrupt_backup", "Backup database failed the integrity check");
-        }
-      }
-      try (Statement statement = connection.createStatement();
-          ResultSet rs = statement.executeQuery("PRAGMA foreign_key_check")) {
-        if (rs.next()) {
-          throw ApiException.badRequest(
-              "corrupt_backup", "Backup database has foreign key violations");
-        }
-      }
-      String snapshotVersion = maxSchemaVersion(connection);
-      try (Connection live = dataSource.getConnection()) {
-        String liveVersion = maxSchemaVersion(live);
-        if (snapshotVersion == null && liveVersion != null) {
-          throw ApiException.badRequest(
-              "schema_mismatch", "Backup predates the current schema and cannot be restored");
-        }
-        if (snapshotVersion != null && liveVersion == null) {
-          throw ApiException.badRequest(
-              "schema_mismatch", "Backup carries a schema the current version cannot restore");
-        }
-        if (snapshotVersion != null && !snapshotVersion.equals(liveVersion)) {
-          throw ApiException.badRequest(
-              "schema_mismatch",
-              "Backup schema version "
-                  + snapshotVersion
-                  + " does not match the current version "
-                  + liveVersion);
-        }
-      }
-    } catch (SQLException e) {
-      throw ApiException.internal(
-          "db_check_failed", "Backup database check failed: " + e.getMessage());
-    }
-  }
-
-  /** Highest applied Flyway migration of a database, or {@code null} when unmanaged. */
-  private static String maxSchemaVersion(Connection connection) {
-    try (Statement statement = connection.createStatement();
-        ResultSet rs =
-            statement.executeQuery(
-                "SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1")) {
-      return rs.next() ? rs.getString(1) : null;
-    } catch (SQLException e) {
-      return null;
-    }
-  }
-
-  /**
-   * Keeps a consistent snapshot of the pre-restore database so a restore that breaks the next boot
-   * is reversible. Only the newest rollback copies are kept to avoid unbounded disk usage.
-   */
-  private Path createRollbackCopy() throws IOException {
-    Path dir = Path.of(properties.dataDir()).resolve("rollback");
-    Files.createDirectories(dir);
-    String stamp = STAMP.format(Instant.now());
-    Path target = dir.resolve("passage.db.pre-restore-" + stamp);
-    vacuumInto(target);
-    pruneRollbackCopies(dir);
-    log.info("Pre-restore database preserved at {}", target);
-    return target;
-  }
-
-  private static void pruneRollbackCopies(Path dir) throws IOException {
-    List<Path> copies;
-    try (var stream = Files.list(dir)) {
-      copies =
-          stream
-              .filter(p -> p.getFileName() != null)
-              .filter(p -> p.getFileName().toString().startsWith("passage.db.pre-restore-"))
-              .sorted(Comparator.comparing(Path::getFileName).reversed())
-              .toList();
-    }
-    for (Path copy : copies.subList(Math.min(copies.size(), 5), copies.size())) {
-      Files.deleteIfExists(copy);
-    }
-  }
-
-  /** Scans an uploaded archive for the opnl markers and unsafe paths before it is kept. */
   private static void validateArchiveContent(Path archive) throws IOException {
     Path normalizedRoot = archive.toAbsolutePath().normalize();
     boolean marker = false;
@@ -404,7 +207,7 @@ public class BackupService {
           continue;
         }
         String name = entry.getName();
-        if (name.equals(MANIFEST_FILE) || name.equals(DB_ENTRY)) {
+        if (name.equals(MANIFEST_FILE)) {
           marker = true;
         }
         Path resolved = normalizedRoot.resolve(name).normalize();
@@ -416,11 +219,10 @@ public class BackupService {
     }
     if (!marker) {
       throw ApiException.badRequest(
-          "invalid_backup", "Archive is not a valid passage backup (no manifest or database)");
+          "invalid_backup", "Archive is not a valid passage backup (no manifest)");
     }
   }
 
-  /** Resolves a collision-free storage name for an uploaded archive. */
   private String resolveImportName(String originalName) {
     String candidate =
         originalName != null && BACKUP_NAME.matcher(originalName).matches()
@@ -435,7 +237,7 @@ public class BackupService {
     return candidate;
   }
 
-  private void writeManifest(Path staging, boolean sqlite) throws IOException {
+  private void writeManifest(Path staging) throws IOException {
     Map<String, Object> manifest =
         Map.of(
             "schemaVersion",
@@ -445,7 +247,7 @@ public class BackupService {
             "brand",
             PassageProperties.BRAND_NAME,
             "db",
-            sqlite ? "sqlite-snapshot" : "skipped");
+            "external-postgresql");
     objectMapper.writeValue(staging.resolve(MANIFEST_FILE).toFile(), manifest);
   }
 
@@ -466,77 +268,79 @@ public class BackupService {
     }
   }
 
-  /** Recursively copies a directory tree into an archive stream, rooted at {@code root}. */
-  private void zipTree(Path root, Path target) throws IOException {
+  private static void zipTree(Path root, Path target) throws IOException {
     try (OutputStream fileOut = Files.newOutputStream(target);
         ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(fileOut))) {
-      Path normalizedRoot = root.toAbsolutePath().normalize();
-      try (var stream = Files.walk(normalizedRoot)) {
-        for (Path path : stream.filter(Files::isRegularFile).toList()) {
-          String relative = normalizedRoot.relativize(path).toString().replace('\\', '/');
-          zip.putNextEntry(new ZipEntry(relative));
-          Files.copy(path, zip);
-          zip.closeEntry();
-        }
+      try (var stream = Files.walk(root)) {
+        stream
+            .filter(Files::isRegularFile)
+            .forEach(p -> {
+              String name = root.relativize(p).toString().replace('\\', '/');
+              try {
+                zip.putNextEntry(new ZipEntry(name));
+                Files.copy(p, zip);
+                zip.closeEntry();
+              } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+              }
+            });
       }
     }
   }
 
-  /** Extracts an archive, guarding against Zip Slip path traversal. */
-  private void unzip(Path archive, Path target) throws IOException {
-    Path normalizedRoot = target.toAbsolutePath().normalize();
+  private static void unzip(Path archive, Path target) throws IOException {
     try (InputStream fileIn = Files.newInputStream(archive);
         ZipInputStream zip = new ZipInputStream(new BufferedInputStream(fileIn))) {
       ZipEntry entry;
       while ((entry = zip.getNextEntry()) != null) {
-        if (entry.isDirectory()) {
-          continue;
-        }
-        Path resolved = normalizedRoot.resolve(entry.getName()).normalize();
-        if (!resolved.startsWith(normalizedRoot)) {
+        Path resolved = target.resolve(entry.getName()).normalize();
+        if (!resolved.startsWith(target)) {
           throw ApiException.badRequest("invalid_backup", "Archive contains an unsafe path");
         }
-        Files.createDirectories(resolved.getParent());
-        Files.copy(zip, resolved, StandardCopyOption.REPLACE_EXISTING);
-        markScriptExecutable(resolved);
+        if (entry.isDirectory()) {
+          Files.createDirectories(resolved);
+        } else {
+          Files.createDirectories(resolved.getParent());
+          Files.copy(zip, resolved, StandardCopyOption.REPLACE_EXISTING);
+          markScriptExecutable(resolved);
+        }
         zip.closeEntry();
       }
     }
   }
 
-  /** Replaces the destination directory contents with a copy of the source tree. */
-  private void replaceTree(Path source, Path destination) throws IOException {
-    Files.createDirectories(destination);
-    deleteRecursively(destination);
-    if (Files.isDirectory(source)) {
-      copyTree(source, destination);
-    }
-  }
-
-  private void copyTree(Path source, Path destination) throws IOException {
+  private static void replaceTree(Path source, Path destination) throws IOException {
     if (!Files.isDirectory(source)) {
       return;
     }
+    deleteRecursively(destination);
+    copyTree(source, destination);
+  }
+
+  private static void copyTree(Path source, Path destination) throws IOException {
+    if (!Files.exists(source)) {
+      return;
+    }
+    Files.createDirectories(destination);
     try (var stream = Files.walk(source)) {
-      for (Path path : stream.sorted().toList()) {
-        Path relative = source.relativize(path);
-        Path target = destination.resolve(relative.toString());
-        if (Files.isDirectory(path)) {
-          Files.createDirectories(target);
-        } else if (Files.isRegularFile(path)) {
-          Files.createDirectories(target.getParent());
-          Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING);
-          markScriptExecutable(target);
+      stream.forEach(p -> {
+        Path target = destination.resolve(source.relativize(p).toString());
+        try {
+          if (Files.isDirectory(p)) {
+            Files.createDirectories(target);
+          } else {
+            Files.createDirectories(target.getParent());
+            Files.copy(p, target, StandardCopyOption.REPLACE_EXISTING);
+            markScriptExecutable(target);
+          }
+        } catch (IOException e) {
+          throw new java.io.UncheckedIOException(e);
         }
-      }
+      });
     }
   }
 
-  /**
-   * Restores the owner-execute bit on OpenVPN helper scripts. ZIP entries and plain copies do not
-   * carry the original permissions, so extracted {@code .sh}/{@code .py} files would otherwise come
-   * back non-executable and break daemon reloads with {@code Options error: ... Permission denied}.
-   */
+  /** ZIP copies lose permissions; keep OpenVPN helper scripts executable. */
   private static void markScriptExecutable(Path file) {
     if (file.getFileName() == null) {
       return;
@@ -547,14 +351,22 @@ public class BackupService {
     }
   }
 
-  private static void deleteRecursively(Path dir) {
-    if (dir == null || !Files.isDirectory(dir)) {
+  private static void deleteRecursively(Path root) {
+    if (root == null || !Files.exists(root)) {
       return;
     }
-    try (var stream = Files.walk(dir)) {
-      stream.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+    try (var stream = Files.walk(root)) {
+      stream.sorted(Comparator.reverseOrder()).forEach(BackupService::deleteQuietly);
     } catch (IOException e) {
-      log.warn("Cannot clean up staging directory {}: {}", dir, e.getMessage());
+      log.warn("Cannot clean up {}: {}", root, e.getMessage());
+    }
+  }
+
+  private static void deleteQuietly(Path path) {
+    try {
+      Files.deleteIfExists(path);
+    } catch (IOException e) {
+      log.warn("Cannot delete {}: {}", path, e.getMessage());
     }
   }
 }

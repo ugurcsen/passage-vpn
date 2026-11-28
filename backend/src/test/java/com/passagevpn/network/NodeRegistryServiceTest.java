@@ -142,11 +142,10 @@ class NodeRegistryServiceTest {
 
   @Test
   void createRejectsMissingMgmtPassword() {
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new NodeRegistryService.NodeRequest(
-                        "edge-eu", "vpn-eu.example.com", 7505, null, null, null, true)))
+    assertThatThrownBy(() ->
+            service.create(
+                new NodeRegistryService.NodeRequest(
+                    "edge-eu", "vpn-eu.example.com", 7505, null, null, null, true)))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("Management password");
     verify(nodeRepository, never()).save(any());
@@ -159,12 +158,11 @@ class NodeRegistryServiceTest {
     when(nodeRepository.findByNameIgnoreCase("edge-us"))
         .thenReturn(Optional.of(node("n2", "edge-us", "other.example.com", 7505)));
 
-    assertThatThrownBy(
-            () ->
-                service.update(
-                    "n1",
-                    new NodeRegistryService.NodeRequest(
-                        "edge-us", "vpn-us.example.com", 7506, null, null, "mgmt-pass", true)))
+    assertThatThrownBy(() ->
+            service.update(
+                "n1",
+                new NodeRegistryService.NodeRequest(
+                    "edge-us", "vpn-us.example.com", 7506, null, null, "mgmt-pass", true)))
         .isInstanceOf(ApiException.class);
     verify(nodeRepository, never()).save(any());
   }
@@ -279,10 +277,9 @@ class NodeRegistryServiceTest {
 
   @Test
   void upsertByAgentRejectsSourceIpMismatch() {
-    assertThatThrownBy(
-            () ->
-                service.upsertByAgent(
-                    "edge-eu", "vpn-eu.example.com", 7505, "10.0.0.5", "mgmt-pass", "203.0.113.9"))
+    assertThatThrownBy(() ->
+            service.upsertByAgent(
+                "edge-eu", "vpn-eu.example.com", 7505, "10.0.0.5", "mgmt-pass", "203.0.113.9"))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("does not match pinned admin IP");
     verify(nodeRepository, never()).save(any());
@@ -290,10 +287,8 @@ class NodeRegistryServiceTest {
 
   @Test
   void upsertByAgentRejectsMissingMgmtPassword() {
-    assertThatThrownBy(
-            () ->
-                service.upsertByAgent(
-                    "edge-eu", "vpn-eu.example.com", 7505, null, null, "10.0.0.5"))
+    assertThatThrownBy(() ->
+            service.upsertByAgent("edge-eu", "vpn-eu.example.com", 7505, null, null, "10.0.0.5"))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("Management password");
     verify(nodeRepository, never()).save(any());

@@ -278,24 +278,23 @@ class AccessRuleServiceTest {
   @Test
   void createValidatesDstGroup() {
     when(groupRepository.findById("ghost")).thenReturn(Optional.empty());
-    assertThatThrownBy(
-            () ->
-                service.create(
-                    new AccessRuleDto(
-                        null,
-                        TargetType.GLOBAL,
-                        null,
-                        null,
-                        Action.ALLOW,
-                        null,
-                        null,
-                        "ghost",
-                        null,
-                        null,
-                        null,
-                        true,
-                        null,
-                        List.of())))
+    assertThatThrownBy(() ->
+            service.create(
+                new AccessRuleDto(
+                    null,
+                    TargetType.GLOBAL,
+                    null,
+                    null,
+                    Action.ALLOW,
+                    null,
+                    null,
+                    "ghost",
+                    null,
+                    null,
+                    null,
+                    true,
+                    null,
+                    List.of())))
         .isInstanceOf(ApiException.class)
         .hasFieldOrPropertyWithValue("code", "dst_group_not_found");
   }

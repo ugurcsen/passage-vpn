@@ -38,21 +38,20 @@ class MgmtHandshakeTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       portHolder[0] = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedWriter w = writer(s);
-                  BufferedReader r = reader(s);
-                  w.write("ENTER PASSWORD:");
-                  w.flush();
-                  String line = r.readLine();
-                  received.set(line);
-                  w.write("SUCCESS: password is correct\r\n" + BANNER);
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedWriter w = writer(s);
+              BufferedReader r = reader(s);
+              w.write("ENTER PASSWORD:");
+              w.flush();
+              String line = r.readLine();
+              received.set(line);
+              w.write("SUCCESS: password is correct\r\n" + BANNER);
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", portHolder[0], 0, null, "correct-horse");
@@ -69,20 +68,19 @@ class MgmtHandshakeTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       portHolder[0] = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedWriter w = writer(s);
-                  BufferedReader r = reader(s);
-                  w.write("ENTER PASSWORD:");
-                  w.flush();
-                  r.readLine();
-                  w.write("ERROR: bad password\r\n");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedWriter w = writer(s);
+              BufferedReader r = reader(s);
+              w.write("ENTER PASSWORD:");
+              w.flush();
+              r.readLine();
+              w.write("ERROR: bad password\r\n");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", portHolder[0], 0, null, "wrong");
@@ -99,16 +97,15 @@ class MgmtHandshakeTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       portHolder[0] = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedWriter w = writer(s);
-                  w.write("ENTER PASSWORD:");
-                  w.flush();
-                } catch (IOException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedWriter w = writer(s);
+              w.write("ENTER PASSWORD:");
+              w.flush();
+            } catch (IOException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", portHolder[0], 0);
@@ -124,17 +121,16 @@ class MgmtHandshakeTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       portHolder[0] = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedWriter w = writer(s);
-                  w.write(BANNER);
-                  w.flush();
-                  Thread.sleep(3_000);
-                } catch (IOException | InterruptedException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedWriter w = writer(s);
+              w.write(BANNER);
+              w.flush();
+              Thread.sleep(3_000);
+            } catch (IOException | InterruptedException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", portHolder[0], 0, null, "unexpected");
@@ -150,17 +146,16 @@ class MgmtHandshakeTest {
     try (ServerSocket listener = new ServerSocket(0)) {
       portHolder[0] = listener.getLocalPort();
       Thread daemon =
-          new Thread(
-              () -> {
-                try (Socket s = listener.accept()) {
-                  BufferedWriter w = writer(s);
-                  w.write(BANNER);
-                  w.flush();
-                  Thread.sleep(3_000);
-                } catch (IOException | InterruptedException ignored) {
-                  // test teardown
-                }
-              });
+          new Thread(() -> {
+            try (Socket s = listener.accept()) {
+              BufferedWriter w = writer(s);
+              w.write(BANNER);
+              w.flush();
+              Thread.sleep(3_000);
+            } catch (IOException | InterruptedException ignored) {
+              // test teardown
+            }
+          });
       daemon.start();
 
       MgmtClient client = new MgmtClient("127.0.0.1", portHolder[0], 0);

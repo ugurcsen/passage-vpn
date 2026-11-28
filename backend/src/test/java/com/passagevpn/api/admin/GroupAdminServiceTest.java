@@ -78,25 +78,22 @@ class GroupAdminServiceTest {
             ccdService,
             auditLogService);
     when(groupScope.isAdmin(any()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor != null && actor.getRole() == User.Role.ADMIN;
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor != null && actor.getRole() == User.Role.ADMIN;
+        });
     when(groupScope.canCreateSubgroup(any(), any()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor != null
-                  && (actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1)));
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor != null
+              && (actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1)));
+        });
     when(groupScope.managesGroup(any(), any()))
-        .thenAnswer(
-            inv -> {
-              User actor = inv.getArgument(0);
-              return actor != null
-                  && (actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1)));
-            });
+        .thenAnswer(inv -> {
+          User actor = inv.getArgument(0);
+          return actor != null
+              && (actor.getRole() == User.Role.ADMIN || "g1".equals(inv.getArgument(1)));
+        });
   }
 
   @Test
@@ -135,10 +132,8 @@ class GroupAdminServiceTest {
   void groupAdminCannotCreateNewRootGroup() {
     when(groupScope.canCreateSubgroup(any(), any())).thenReturn(false);
     when(groupRepository.existsByName("New")).thenReturn(false);
-    assertThatThrownBy(
-            () ->
-                service.createGroup(
-                    groupAdmin(), new GroupCreateRequest("New", null, "root group")))
+    assertThatThrownBy(() ->
+            service.createGroup(groupAdmin(), new GroupCreateRequest("New", null, "root group")))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("forbidden"));
   }

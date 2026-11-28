@@ -178,7 +178,7 @@ describe("DnsOverridesPage", () => {
     renderPage();
     await screen.findAllByText("All users");
 
-    const switchEl = screen.getByRole("checkbox", { name: "Toggle enabled for git.internal" });
+    const switchEl = screen.getByRole("switch", { name: "Toggle enabled for git.internal" });
     await user.click(switchEl);
 
     const fetchMock = vi.mocked(fetch);

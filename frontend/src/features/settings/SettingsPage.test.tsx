@@ -71,7 +71,7 @@ describe("SettingsPage", () => {
     expect(await screen.findByText("Max connections")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
     expect(screen.getByText("1.1.1.1, 8.8.8.8")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Require MFA on connect" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Require MFA on connect" })).toBeChecked();
     expect(screen.getByText("3 configured")).toBeInTheDocument();
   });
 
@@ -88,7 +88,7 @@ describe("SettingsPage", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPage();
 
-    const toggle = await screen.findByRole("checkbox", { name: "Require MFA on connect" });
+    const toggle = await screen.findByRole("switch", { name: "Require MFA on connect" });
     await userEvent.setup().click(toggle);
 
     await waitFor(() => {

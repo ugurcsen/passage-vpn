@@ -45,10 +45,9 @@ class SetupServiceTest {
     // In-memory AppMeta store so state transitions are observable.
     metaStore = new java.util.HashMap<>();
     when(metaRepository.findById(anyString()))
-        .thenAnswer(
-            inv ->
-                Optional.ofNullable(metaStore.get(inv.getArgument(0)))
-                    .map(v -> new AppMeta(inv.getArgument(0), v)));
+        .thenAnswer(inv ->
+            Optional.ofNullable(metaStore.get(inv.getArgument(0)))
+                .map(v -> new AppMeta(inv.getArgument(0), v)));
     org.mockito.Mockito.doAnswer(
             inv -> {
               AppMeta meta = inv.getArgument(0);
@@ -107,10 +106,9 @@ class SetupServiceTest {
   @Test
   void adminStepRejectsDuplicateUsername() {
     when(userRepository.existsByUsername("admin")).thenReturn(true);
-    assertThatThrownBy(
-            () ->
-                service.runStep(
-                    "admin", json("{\"username\":\"admin\",\"password\":\"supersecret1\"}")))
+    assertThatThrownBy(() ->
+            service.runStep(
+                "admin", json("{\"username\":\"admin\",\"password\":\"supersecret1\"}")))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).getCode()).isEqualTo("username_taken"));
   }

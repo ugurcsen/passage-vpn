@@ -168,13 +168,12 @@ public class MonitorService {
     List<DaemonStatus> daemons = daemonService.list().stream().map(this::toDaemonStatus).toList();
     List<TrafficPointDto> history =
         aggregator.history().stream()
-            .map(
-                point ->
-                    new TrafficPointDto(
-                        point.at(),
-                        point.bytesInPerSec(),
-                        point.bytesOutPerSec(),
-                        point.activeConnections()))
+            .map(point ->
+                new TrafficPointDto(
+                    point.at(),
+                    point.bytesInPerSec(),
+                    point.bytesOutPerSec(),
+                    point.activeConnections()))
             .toList();
     TrafficPointDto last = history.isEmpty() ? null : history.get(history.size() - 1);
     long bytesInPerSec = last == null ? 0 : last.bytesInPerSec();

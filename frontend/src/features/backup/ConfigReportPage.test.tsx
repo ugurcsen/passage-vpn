@@ -9,7 +9,7 @@ const report = {
   brand: "Acme VPN",
   version: "0.1.0-alpha.4",
   generatedAt: "2026-08-13T10:00:00Z",
-  dbType: "sqlite",
+  dbType: "postgresql",
   dataDirs: {
     pki: "/data/pki",
     ccd: "/data/ccd",

@@ -63,14 +63,13 @@ public class CcdService {
     validate(ip);
     userRepository
         .findByStaticIp(ip)
-        .ifPresent(
-            other -> {
-              if (!other.getId().equals(userId)) {
-                throw ApiException.conflict(
-                    "static_ip_in_use",
-                    "Static IP " + ip + " is already assigned to " + other.getUsername());
-              }
-            });
+        .ifPresent(other -> {
+          if (!other.getId().equals(userId)) {
+            throw ApiException.conflict(
+                "static_ip_in_use",
+                "Static IP " + ip + " is already assigned to " + other.getUsername());
+          }
+        });
     User user =
         userRepository
             .findById(userId)
@@ -157,14 +156,13 @@ public class CcdService {
     validateIpv6(ip);
     userRepository
         .findByStaticIpv6(ip)
-        .ifPresent(
-            other -> {
-              if (!other.getId().equals(userId)) {
-                throw ApiException.conflict(
-                    "static_ipv6_in_use",
-                    "Static IPv6 " + ip + " is already assigned to " + other.getUsername());
-              }
-            });
+        .ifPresent(other -> {
+          if (!other.getId().equals(userId)) {
+            throw ApiException.conflict(
+                "static_ipv6_in_use",
+                "Static IPv6 " + ip + " is already assigned to " + other.getUsername());
+          }
+        });
     User user =
         userRepository
             .findById(userId)
