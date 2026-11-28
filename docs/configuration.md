@@ -196,7 +196,7 @@ into `apply-rules.sh`. They are listed for completeness.
 |---|---|---|
 | `PASSAGE_VPN_POOL` | *(derived)* | VPN client IPv4 subnet in CIDR form (required by `apply-rules.sh`). |
 | `PASSAGE_VPN_POOL6` | *(derived)* | VPN client IPv6 subnet in CIDR form (optional; enables the dual-stack ip6tables rules). |
-| `PASSAGE_FIREWALL_IFACE` | `eth0` | Uplink interface the VPN pool is routed out of. |
+| `PASSAGE_FIREWALL_IFACE` | *(default-route interface, else `eth0`)* | Uplink interface the VPN pool is routed out of. Auto-detected from the IPv4 default route, so attaching the container to additional Docker networks (for example Coolify's per-resource network) does not need an `interface_name` pin. |
 | `PASSAGE_NETWORK_MODE` | `nat` | `nat` (masquerade) or `routed` (no NAT; replies must be routed back). |
 
 `PASSAGE_DOMAINS` / `PASSAGE_DOMAINS6` are iptables chain names, **not** environment

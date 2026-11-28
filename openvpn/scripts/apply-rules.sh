@@ -12,11 +12,20 @@
 # Env:
 #   PASSAGE_VPN_POOL      VPN client subnet in CIDR form (required).
 #   PASSAGE_VPN_POOL6     VPN client IPv6 subnet in CIDR form (optional).
-#   PASSAGE_FIREWALL_IFACE  Uplink interface the VPN pool is routed out of (default eth0).
+#   PASSAGE_FIREWALL_IFACE  Uplink interface the VPN pool is routed out of. Default: the
+#                         interface of the IPv4 default route (so extra Docker networks,
+#                         e.g. Coolify's per-resource network, cannot break NAT), falling
+#                         back to eth0 when no default route is found.
 #   PASSAGE_NETWORK_MODE  "nat" (masquerade) or "routed" (no NAT) (default nat).
 set -euo pipefail
 
-iface="${PASSAGE_FIREWALL_IFACE:-eth0}"
+iface="${PASSAGE_FIREWALL_IFACE:-}"
+if [[ -z "$iface" ]]; then
+    # Docker names interfaces by attach order, so eth0 is not guaranteed to be the
+    # uplink when the container is on more than one network. Follow the default route.
+    iface="$(ip -o -4 route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}')"
+    iface="${iface:-eth0}"
+fi
 pool="${PASSAGE_VPN_POOL:-}"
 pool6="${PASSAGE_VPN_POOL6:-}"
 mode="${PASSAGE_NETWORK_MODE:-nat}"

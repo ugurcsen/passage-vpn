@@ -93,7 +93,8 @@ base rules, which the per-client chains then narrow:
 
 - `FORWARD` policy `ACCEPT` plus a `ESTABLISHED,RELATED` return-path rule.
 - **NAT mode** (default): `MASQUERADE` of the VPN pool out of the uplink
-  interface (`PASSAGE_FIREWALL_IFACE`, default `eth0`).
+  interface (`PASSAGE_FIREWALL_IFACE`; default: the interface of the IPv4 default
+  route, falling back to `eth0`).
 - **Routed mode** (`PASSAGE_NETWORK_MODE=routed`): no masquerade; the VPN pool
   must be routed back to the host and an explicit `ip route` into the tun
   device is installed (deferred until the tun exists).
