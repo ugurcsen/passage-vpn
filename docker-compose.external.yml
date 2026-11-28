@@ -1,0 +1,33 @@
+# Keep the volumes and network of an existing Compose install (project name
+# `passage` → Docker names `passage_passage-*` and `passage_passage-net`).
+#   docker compose -f docker-compose.yml -f docker-compose.external.yml config
+#
+# Stop the old stack with `docker compose stop`, not `down`. `down` deletes the
+# network when it is not external, and Coolify then refuses to attach.
+# Never use `down -v` or Coolify "delete volumes" on these names.
+#
+# Override PASSAGE_VOLUME_* / PASSAGE_NETWORK_NAME when the old project name
+# was not `passage`. A bundled Postgres volume is not external here; add
+# `passage-postgres` the same way only if that volume already exists.
+
+volumes:
+  passage-data:
+    external: true
+    name: ${PASSAGE_VOLUME_DATA:-passage_passage-data}
+  passage-pki:
+    external: true
+    name: ${PASSAGE_VOLUME_PKI:-passage_passage-pki}
+  passage-ccd:
+    external: true
+    name: ${PASSAGE_VOLUME_CCD:-passage_passage-ccd}
+  passage-config:
+    external: true
+    name: ${PASSAGE_VOLUME_CONFIG:-passage_passage-config}
+  passage-logs:
+    external: true
+    name: ${PASSAGE_VOLUME_LOGS:-passage_passage-logs}
+
+networks:
+  passage-net: !override
+    external: true
+    name: ${PASSAGE_NETWORK_NAME:-passage_passage-net}

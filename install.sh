@@ -6,7 +6,7 @@
 #   Non-interactive (safe defaults):  ./install.sh -y
 #   Options:
 #     --mode=build|release   build locally (needs full repo) or pull prebuilt
-#     --tag=vX.Y.Z           image tag for release mode (default: latest)
+#     --tag=vX.Y.Z           image tag for release mode (default: VERSION file)
 #     --reset                wipe volumes and runtime data before installing
 #     -y, --yes              non-interactive: answer yes to all prompts
 #     -h, --help             show this help
@@ -45,7 +45,7 @@ Usage: ./install.sh [options]
 Options:
   --mode=build|release   build images locally (needs the full repo) or
                          pull prebuilt images from the registry
-  --tag=vX.Y.Z           image tag for release mode (default: latest)
+  --tag=vX.Y.Z           image tag for release mode (default: VERSION file)
   --reset                wipe volumes and runtime data before installing
   -y, --yes              non-interactive: answer yes to all prompts
   -h, --help             show this help
@@ -140,16 +140,36 @@ if [ "$MODE" = "build" ] && [ "$HAS_SRC" = "0" ]; then
   fail "Build mode needs the full repository (frontend/, openvpn/, backend/) — use --mode=release here."
 fi
 
+# ---------- compose files ----------
+# Base file pulls images and does not publish the panel. publish.yml maps the
+# host port. build.yml compiles from source. local-db.yml is appended later,
+# only when the bundled Postgres profile is on.
+[ -f docker-compose.publish.yml ] || fail "docker-compose.publish.yml is missing."
+COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.publish.yml)
+if [ "$MODE" = "build" ]; then
+  [ -f docker-compose.build.yml ] || fail "docker-compose.build.yml is missing (build mode needs the full repository)."
+  COMPOSE_FILES+=(-f docker-compose.build.yml)
+fi
+
+compose() {
+  docker compose "${COMPOSE_FILES[@]}" "$@"
+}
+
 # ---------- release tag ----------
 if [ "$MODE" = "release" ] && [ -z "$TAG" ]; then
-  ask "Image tag (the release you downloaded, e.g. v0.1.0)" "latest"
+  if [ -f VERSION ]; then
+    default_tag="$(tr -d '[:space:]' < VERSION)"
+  else
+    default_tag="v0.1.0-beta.30"
+  fi
+  ask "Image tag (the release you downloaded, e.g. v0.1.0-beta.31)" "$default_tag"
   TAG="$REPLY"
 fi
 [ "$MODE" = "release" ] && export PASSAGE_IMAGE_TAG="$TAG"
 
 # ---------- reset detection ----------
 if [ "$RESET" = "0" ] && [ "$INTERACTIVE" = "1" ]; then
-  if [ -d data ] || { docker compose ps -q 2>/dev/null | grep -q .; }; then
+  if [ -d data ] || { compose ps -q 2>/dev/null | grep -q .; }; then
     echo
     if confirm "Existing installation detected. Reset volumes and runtime data?" "0"; then
       RESET=1
@@ -162,7 +182,7 @@ echo
 info "================= Installation summary =================="
 printf "  %-10s : %s\n" "Mode" "$([ "$MODE" = "build" ] && echo "build from source" || echo "release (pull prebuilt images)")"
 [ "$MODE" = "release" ] && printf "  %-10s : %s\n" "Image tag" "$TAG"
-printf "  %-10s : %s\n" "Database" "PostgreSQL (compose-managed or remote via PASSAGE_DB_URL)"
+printf "  %-10s : %s\n" "Database" "PostgreSQL (bundled local-db, unless PASSAGE_DB_URL is remote)"
 printf "  %-10s : %s\n" "Reset" "$([ "$RESET" = "1" ] && echo "yes" || echo "no")"
 info "========================================================="
 if [ "$INTERACTIVE" = "1" ] && ! confirm "Proceed with the installation?" "1"; then
@@ -202,10 +222,33 @@ else
   warn "openssl missing — cannot generate secrets; set PASSAGE_JWT_SECRET, PASSAGE_INTERNAL_TOKEN and PASSAGE_OPENVPN_MGMT_PASSWORD manually in .env (the backend refuses to start with placeholders)."
 fi
 
+# ---------- database profile ----------
+# Unset PASSAGE_DB_URL, or a URL aimed at the compose service `db`, starts the
+# bundled Postgres. Any other URL is a remote server: do not start `db`.
+# A caller who already exported COMPOSE_PROFILES keeps that choice.
+db_url="$(grep -E '^PASSAGE_DB_URL=' .env 2>/dev/null | head -1 | cut -d= -f2- || true)"
+if [ -z "${COMPOSE_PROFILES+x}" ]; then
+  case "$db_url" in
+    ""|*"://db:"*|*"://db/"*) export COMPOSE_PROFILES=local-db ;;
+    *) export COMPOSE_PROFILES= ;;
+  esac
+fi
+case ",${COMPOSE_PROFILES:-}," in
+  *,local-db,*)
+    [ -f docker-compose.local-db.yml ] || fail "docker-compose.local-db.yml is missing."
+    COMPOSE_FILES+=(-f docker-compose.local-db.yml)
+    DB_MODE="bundled Postgres (profile local-db)"
+    ;;
+  *)
+    DB_MODE="remote PostgreSQL (PASSAGE_DB_URL)"
+    ;;
+esac
+info "Database: $DB_MODE"
+
 # ---------- optional reset ----------
 if [ "$RESET" = "1" ]; then
   warn "Resetting volumes and runtime data..."
-  docker compose down -v
+  compose down -v
   rm -rf data
 fi
 
@@ -265,25 +308,28 @@ patch_stale_network
 
 # ---------- build & start ----------
 info "Starting services (mode=$MODE) ..."
-COMPOSE_CMD="docker compose"
 export PASSAGE_PROFILE=postgres
 
 # Helper hints adapt to the environment: a full checkout has the Makefile; the
 # deploy-only release tarball (no Makefile) falls back to docker compose.
+COMPOSE_DISPLAY="docker compose"
+for compose_file in "${COMPOSE_FILES[@]}"; do
+  COMPOSE_DISPLAY+=" ${compose_file}"
+done
 if [ -f Makefile ]; then
   HELPER_LOGS="make logs"
   HELPER_DOWN="make down"
   HELPER_UP="make up"
   HELPER_BACKUP="make backup"
 else
-  HELPER_LOGS="$COMPOSE_CMD logs -f"
-  HELPER_DOWN="$COMPOSE_CMD down"
-  HELPER_UP="$COMPOSE_CMD up -d"
+  HELPER_LOGS="$COMPOSE_DISPLAY logs -f"
+  HELPER_DOWN="$COMPOSE_DISPLAY down"
+  HELPER_UP="$COMPOSE_DISPLAY up -d"
   HELPER_BACKUP="see docs/installation.md"
 fi
 
 up_retry() {
-  if $COMPOSE_CMD up -d "$@"; then
+  if compose up -d "$@"; then
     return 0
   fi
   # A failed 'up' can leave the passage_passage-net network (or its pool) behind; if nothing
@@ -295,7 +341,7 @@ up_retry() {
     warn "Failed to start; removing orphaned 'passage_passage-net' network and retrying once..."
     docker network rm passage_passage-net >/dev/null 2>&1 || true
     sleep 1
-    $COMPOSE_CMD up -d "$@" || fail "Failed to start containers."
+    compose up -d "$@" || fail "Failed to start containers."
   else
     fail "Failed to start containers."
   fi
@@ -303,7 +349,7 @@ up_retry() {
 
 if [ "$MODE" = "release" ]; then
   info "Pulling images from the registry (tag=$TAG)..."
-  $COMPOSE_CMD pull
+  compose pull
   info "Starting containers (no build)..."
   up_retry --no-build
 else
@@ -315,7 +361,11 @@ fi
 info "Waiting for backend to become healthy..."
 backend_up=0
 for i in $(seq 1 60); do
-  status="$(docker inspect -f '{{.State.Health.Status}}' passage-backend 2>/dev/null || true)"
+  cid="$(compose ps -q backend 2>/dev/null || true)"
+  status=""
+  if [ -n "$cid" ]; then
+    status="$(docker inspect -f '{{.State.Health.Status}}' "$cid" 2>/dev/null || true)"
+  fi
   if [ "$status" = "healthy" ]; then
     backend_up=1
     info "Backend is up."
@@ -326,7 +376,7 @@ done
 [ "$backend_up" = "0" ] && warn "Backend not healthy yet — check '$HELPER_LOGS'."
 
 FRONTEND_PORT="$(grep -E '^PASSAGE_FRONTEND_PORT=' .env 2>/dev/null | cut -d= -f2- || true)"
-FRONTEND_PORT="${FRONTEND_PORT:-80}"
+FRONTEND_PORT="${FRONTEND_PORT:-8080}"
 
 cat <<EOF
 

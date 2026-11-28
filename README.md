@@ -22,7 +22,7 @@ See `AGENTS.md` for the agent/developer guide, `TODO.md` for the phased roadmap,
 | `docs/access-rules.md` | Firewall + DNS control: rule model, iptables rendering, domain pinning, dual-stack |
 | `docs/api.md` | REST API reference (regenerated with `make api-docs`) |
 | `docs/configuration.md` | Environment variables reference (all `PASSAGE_*` settings) |
-| `docs/installation.md` | Deployment: dev build vs. source-free release tarball (`--mode=release`) |
+| `docs/installation.md` | Deployment: Coolify, release tarball, source build, automatic beta tags |
 | `docs/operations.md` | Backup/restore: file archives plus `pg_dump`/`pg_restore` |
 | `docs/ROADMAP.md` | Milestone status for the current release cycle |
 
@@ -52,10 +52,17 @@ tar -xzf passage-vpn.tar.gz && cd passage-vpn-<tag>
 ./install.sh --mode=release --tag=<tag>     # pulls images, starts services
 ```
 
-`<tag>` is a release version such as `v0.1.0-beta.6` (see
-[Releases](https://github.com/ugurcsen/passage-vpn/releases)). You can also build
-the same tarball locally from a tagged commit with `make release`. Full details
-in `docs/installation.md`.
+`<tag>` is a release version such as `v0.1.0-beta.30` (see
+[Releases](https://github.com/ugurcsen/passage-vpn/releases)). A merge to `main`
+cuts the next `v0.1.0-beta.N` tag and publishes the images. You can also build
+the same tarball locally from a tagged commit with `make release`.
+
+**Coolify v4:** paste `docker-compose.yml` as a Docker Compose resource. Images
+are pinned by `PASSAGE_IMAGE_TAG` (default in `VERSION`, not `latest`). Put the
+panel domain on the frontend (port 80). A remote Postgres database is
+`PASSAGE_DB_URL` with the `local-db` profile left off. Full steps, including
+moving an existing Compose install without deleting its volumes, are in
+`docs/installation.md`. Every redeploy restarts OpenVPN and drops live tunnels.
 
 On first boot complete the setup wizard (admin account → VPN server → PKI).
 Alternatively bootstrap non-interactively with `make seed-admin` and try the

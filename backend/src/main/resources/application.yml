@@ -68,6 +68,8 @@ passage:
   data-dir: ${PASSAGE_DATA_DIR:./data}
   demo-mode: ${PASSAGE_DEMO_MODE:false}
   internal-token: ${PASSAGE_INTERNAL_TOKEN:change-me-internal-token}
+  cors:
+    allowed-origins: ${PASSAGE_CORS_ORIGINS:}
   # Update indicator (informational only; the panel never self-updates).
   # current-version is injected into release images at build time via the Dockerfile.
   update:

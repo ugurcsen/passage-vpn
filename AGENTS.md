@@ -24,7 +24,12 @@ passage_vpn/
 ├── README.md
 ├── Makefile               # primary dev/ops interface
 ├── install.sh             # single-command installer
-├── docker-compose.yml     # openvpn + backend + frontend + db
+├── docker-compose.yml             # Coolify/production: GHCR images, optional local-db profile
+├── docker-compose.publish.yml     # host port for the panel (make / install.sh)
+├── docker-compose.build.yml       # source build + CI profile (not used by Coolify)
+├── docker-compose.local-db.yml    # wait for bundled Postgres (with profile local-db)
+├── docker-compose.external.yml    # reuse existing volume and network names
+├── VERSION                        # image tag pin; release workflow advances it
 ├── .env.example           # configuration template
 ├── backend/               # Gradle project, package com.passagevpn
 ├── frontend/              # Vite + React + MUI

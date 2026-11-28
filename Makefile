@@ -4,13 +4,20 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-COMPOSE      := docker compose
 BACKEND_DIR  := backend
 FRONTEND_DIR := frontend
 ENV_FILE     := .env
 
-# PostgreSQL is the default and is defined in docker-compose.yml.
-COMPOSE_CMD := $(COMPOSE)
+# Coolify uses docker-compose.yml alone. Local/CI adds the publish port, the
+# source build, and (by default) the bundled Postgres wait file.
+# Remote database: `make up COMPOSE_PROFILES=` with PASSAGE_DB_URL set.
+COMPOSE_PROFILES ?= local-db
+export COMPOSE_PROFILES
+COMPOSE_FILES := -f docker-compose.yml -f docker-compose.publish.yml -f docker-compose.build.yml
+ifneq ($(findstring local-db,$(COMPOSE_PROFILES)),)
+COMPOSE_FILES += -f docker-compose.local-db.yml
+endif
+COMPOSE_CMD := docker compose $(COMPOSE_FILES)
 
 .PHONY: help up down build logs ps restart \
         backend-dev frontend-dev \
@@ -139,7 +146,7 @@ release: ## Build deploy-only tarball release/passage-vpn-<git-tag>.tar.gz (requ
 	@tag="$$(git describe --tags --exact-match 2>/dev/null)" || { echo "error: no git tag on HEAD — tag the commit first"; exit 1; }; \
 	rm -rf release; \
 	mkdir -p "release/passage-vpn-$$tag"; \
-	cp docker-compose.yml .env.example install.sh "release/passage-vpn-$$tag/"; \
+	cp docker-compose.yml docker-compose.publish.yml docker-compose.local-db.yml docker-compose.external.yml .env.example install.sh VERSION "release/passage-vpn-$$tag/"; \
 	cp docs/installation.md "release/passage-vpn-$$tag/README.md"; \
 	cd release && tar -czf "passage-vpn-$$tag.tar.gz" "passage-vpn-$$tag"; \
 	echo "Wrote release/passage-vpn-$$tag.tar.gz (deploy-only files, no source)"

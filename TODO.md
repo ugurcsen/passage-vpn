@@ -443,6 +443,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] E2E test pass (backend unit+integration, frontend unit)
 - [x] README + docs finalization
 - [x] CI workflow (backend test + spotless, frontend lint + build + test, docker image build job)
+- [x] Coolify v4 Compose resource: pinned GHCR images, no container names, aliases, optional bundled Postgres, healthchecks; migration override; auto `v0.1.0-beta.N` release on merge to `main`
 - [x] Coverage gates — backend JaCoCo instruction ≥ 80% (measured 88.9%), frontend Vitest 5 thresholds 70/63/73 statements/branches/lines (measured 71.4/64.67/74.08 after source remapping), enforced via `jacocoTestCoverageVerification` + `npm run test:coverage` in CI
 
 ---

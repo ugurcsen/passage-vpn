@@ -7,8 +7,10 @@ so each variable maps to a `application*.yml` entry like
 `PASSAGE_DATA_DIR` → `passage.data-dir`.
 
 The canonical template is [`.env.example`](../.env.example): copy it to `.env`
-and adjust. `docker-compose.yml` reads `.env` via `env_file` for the backend and
-through `${VAR:-default}` substitutions for the rest.
+and adjust. Compose interpolates `${VAR:-default}` from that file (and from the
+process environment) into each service's `environment` block. Coolify reads the
+same `${VAR}` references and shows them in its UI. There is no `env_file` key,
+so a deployment does not need a `.env` file on disk.
 
 > **Never commit `.env`.** Secrets such as `PASSAGE_JWT_SECRET`,
 > `PASSAGE_ADMIN_PASSWORD`, `PASSAGE_INTERNAL_TOKEN` and the OpenVPN management
@@ -19,7 +21,7 @@ through `${VAR:-default}` substitutions for the rest.
 
 | Variable | Default | Values | Description |
 |---|---|---|---|
-| `PASSAGE_PROFILE` | `postgres` | `postgres` \| `agent` | Active Spring profile. `postgres` is the default and uses the compose-managed `db` service or any remote server via `PASSAGE_DB_URL`; `agent` turns the instance into a lightweight node agent. |
+| `PASSAGE_PROFILE` | `postgres` | `postgres` \| `agent` | Active Spring profile. `postgres` is the default and uses the bundled `db` service (Compose profile `local-db`) or any remote server via `PASSAGE_DB_URL`; `agent` turns the instance into a lightweight node agent. |
 
 ## Update indicator
 
@@ -53,10 +55,10 @@ The panel shows a "new version available" hint on the live status page by compar
 
 PostgreSQL is the only supported database. The database itself can be:
 
-- **Compose-managed** (default): `./install.sh` / `make up` starts a `postgres:16` `db` container and the backend connects to `jdbc:postgresql://db:5432/passage`.
-- **Remote / existing server**: set `PASSAGE_DB_URL`, `PASSAGE_DB_USER` and `PASSAGE_DB_PASSWORD` in `.env`; the backend connects straight to any reachable PostgreSQL.
+- **Bundled** (default for `make up` / `install.sh`): Compose profile `local-db` starts a `postgres:16` `db` container and the backend connects to `jdbc:postgresql://db:5432/passage`. `docker-compose.local-db.yml` makes the backend wait until Postgres is healthy. Coolify leaves that profile off unless you set `COMPOSE_PROFILES=local-db`.
+- **Remote / existing server**: set `PASSAGE_DB_URL`, `PASSAGE_DB_USER` and `PASSAGE_DB_PASSWORD`. Do not enable `local-db`. `make up COMPOSE_PROFILES=` is the local equivalent.
 
-Remote setup — set these in `.env`:
+Remote setup — set these in `.env` or in Coolify:
 
 ```dotenv
 PASSAGE_PROFILE=postgres
@@ -65,7 +67,7 @@ PASSAGE_DB_USER=passage
 PASSAGE_DB_PASSWORD=<secret>
 ```
 
-then start with a plain `docker compose up -d` (or `make up`). Requirements:
+Requirements:
 
 - The database must be **reachable from the host/container** and the credentials must allow schema creation — Flyway applies the `db/migration` set on first boot. Use an empty database.
 - The backend fails fast with an actionable message if `PASSAGE_DB_URL` is not a PostgreSQL URL (`config/DatabaseProfileCheck`).
@@ -102,7 +104,7 @@ then start with a plain `docker compose up -d` (or `make up`). Requirements:
 | `PASSAGE_LOG_LEVEL` | `INFO` | Root log level. |
 | `PASSAGE_TOMCAT_THREADS` | `50` | Max Tomcat request threads (bounded: the panel is a fleet admin tool, not a public API). |
 | `PASSAGE_TRUSTED_PROXIES` | `172.16.0.0/12` | CIDR ranges allowed to set `X-Forwarded-For` (reverse-proxy IPs). Default covers Docker's default bridge subnets. |
-| `PASSAGE_API_DOCS_ENABLED` | `true` | Swagger UI + OpenAPI docs (`/swagger-ui.html`, `/v3/api-docs`). Off by default in shipped `.env.example` so the API surface stays hidden in production; enable for development. |
+| `PASSAGE_API_DOCS_ENABLED` | `true` in `application.yml`; `false` in Compose and `.env.example` | Swagger UI + OpenAPI docs (`/swagger-ui.html`, `/v3/api-docs`). Compose and the env template default to off so a Coolify or tarball install does not expose the API surface. `make backend-dev` still defaults to on unless the variable is set. |
 
 ## Frontend & compose ports
 
@@ -120,7 +122,7 @@ daemons must specify an explicit port. Full flow and error codes:
 
 | Variable | Default | Description |
 |---|---|---|
-| `PASSAGE_FRONTEND_PORT` | `80` | Host port mapped to the frontend (nginx) container. |
+| `PASSAGE_FRONTEND_PORT` | `8080` | Host port mapped to the frontend when `docker-compose.publish.yml` is included (`make up`, `install.sh`). The Coolify compose does not publish it; the proxy uses container port 80. |
 | `PASSAGE_VITE_PROXY_TARGET` | `http://localhost:8080` | Dev-only: backend target of the Vite dev-server proxy (`/api`, `/share`, `/ws`) in `frontend/vite.config.ts`. Not used by the production nginx image. |
 | `PASSAGE_OPENVPN_PORT` | `1194` | Start (base) of the host port range mapped to the OpenVPN UDP listeners. A daemon's configured port is both the container listen port and the externally advertised port, so daemons must use ports inside the published range. |
 | `PASSAGE_OPENVPN_PORT_END` | `1194` | End of the host UDP range. Defaults to the base (single port); widen it (e.g. `1199`) to publish more UDP daemon ports. The backend auto-assigns a new daemon the next free port of its protocol range and rejects explicit ports outside it (`daemon_port_not_published`). |
@@ -137,10 +139,11 @@ server never needs the source tree or a build toolchain.
 |---|---|---|
 | `PASSAGE_IMAGE_REGISTRY` | `ghcr.io` | Container registry hosting the prebuilt images. |
 | `PASSAGE_IMAGE_NAMESPACE` | `ugurcsen/passage-vpn` | Registry path (GitHub owner/repo). Images live at `<registry>/<namespace>/{backend,frontend,openvpn}:<tag>`. |
-| `PASSAGE_IMAGE_TAG` | `latest` | Image tag; `install.sh --tag=vX.Y.Z` sets this automatically. |
+| `PASSAGE_IMAGE_TAG` | contents of `VERSION` (a concrete release, not `latest`) | Image tag. `install.sh --tag=` sets it; otherwise the installer uses `VERSION`. The merge-to-main workflow rewrites `VERSION`, this default, and the compose pin together. |
 
-The CI `release.yml` workflow builds and pushes these images on version tags and
-attaches the deploy tarball to the GitHub Release.
+`.github/workflows/release-on-merge.yml` cuts the next `v0.1.0-beta.N` tag when
+`main` moves and calls `release.yml`, which pushes the images and attaches the
+deploy tarball to the GitHub Release. See `docs/installation.md`.
 
 ## Remote node gateway (`PASSAGE_PROFILE=agent`, compose profile `node`)
 
@@ -151,6 +154,8 @@ both on the gateway host with
 
 ```bash
 docker compose --profile node up -d passage-node-openvpn passage-agent
+# from a source checkout, add the build override:
+# docker compose -f docker-compose.yml -f docker-compose.build.yml --profile node up -d --build passage-node-openvpn passage-agent
 ```
 
 The gateway containers share the `passage-node-pki`/`passage-node-ccd`/
