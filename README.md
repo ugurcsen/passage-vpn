@@ -8,8 +8,8 @@
 A production-ready OpenVPN management panel replicating OpenVPN Access Server
 features on top of open source components. Source: **github.com/ugurcsen/passage-vpn**.
 
-- **Backend**: Java 25, Spring Boot 3.5, Gradle (Kotlin DSL), PostgreSQL (Flyway-managed schema)
-- **Frontend**: React 18 + TypeScript, Vite, MUI v6, TanStack Query
+- **Backend**: Java 25, Spring Boot 4.2, Gradle (Kotlin DSL), PostgreSQL (Flyway-managed schema)
+- **Frontend**: React 19 + TypeScript, Vite, MUI v7, TanStack Query
 - **VPN core**: OpenVPN Community Edition 2.7, Easy-RSA 3.1, OpenVPN Management Interface
 - **Deploy**: Docker Compose, Makefile, `install.sh`
 
@@ -24,7 +24,6 @@ See `AGENTS.md` for the agent/developer guide, `TODO.md` for the phased roadmap,
 | `docs/configuration.md` | Environment variables reference (all `PASSAGE_*` settings) |
 | `docs/installation.md` | Deployment: Coolify, release tarball, source build, automatic beta tags |
 | `docs/operations.md` | Backup/restore: file archives plus `pg_dump`/`pg_restore` |
-| `docs/ROADMAP.md` | Milestone status for the current release cycle |
 
 ## Quick start (development)
 
@@ -94,7 +93,8 @@ to auto-load it on first boot). Demo users use the password `demo-password-1`.
 - **API reference** — `docs/api.md` (Swagger UI at `/swagger-ui.html` on the backend)
 - **Configuration & environment variables** — `docs/configuration.md`
 - **Installation & deployment** — `docs/installation.md`
-- **Roadmap** — `docs/ROADMAP.md`
+- **Operations / backup & restore** — `docs/operations.md`
+- **Brand identity** — `docs/passage-vpn-identity/README.md`
 
 ## Development
 

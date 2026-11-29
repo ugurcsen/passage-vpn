@@ -8,11 +8,11 @@ Legend: `[x]` released, `[~]` partial.
 
 ---
 
-## v0.2.0 — 2026-11-28
+## Unreleased (v0.2.0 preparation) — 2026-11-28
 
-Prepared on `maintenance/dependency-refresh`; no git tag was created in this
-working tree. This is a breaking database and dependency milestone: upgrade
-only after the existing data has been moved to PostgreSQL.
+Prepared on `maintenance/dependency-refresh`; no `v0.2.0` git tag was created.
+This is a breaking database and dependency milestone: upgrade only after the
+existing data has been moved to PostgreSQL.
 
 ### Breaking: PostgreSQL only
 - SQLite is removed from the runtime, configuration, migrations, tests,
@@ -56,8 +56,8 @@ only after the existing data has been moved to PostgreSQL.
 
 ### Documentation
 - New `docs/operations.md` covers file backups and `pg_dump` / `pg_restore`;
-  README, installation, configuration, architecture, roadmap and test-plan
-  docs now describe PostgreSQL-only operation.
+  README, installation, configuration and architecture docs now describe
+  PostgreSQL-only operation.
 
 ### Verified
 - Backend in Java 25 Docker with the Docker socket:
@@ -892,8 +892,7 @@ Includes everything from `v0.1.0-beta.7` plus the changes below.
 
 ### Verified
 - Backend suite green: **908 tests**; frontend **31 files / 169 tests**, lint
-  clean. All three fixes live-verified on staging (see `docs/test-findings.md`
-  §M8, §M9, §M10). Tag: `v0.1.0-beta.8`.
+  clean. All three fixes live-verified on staging. Tag: `v0.1.0-beta.8`.
 
 ---
 
@@ -1227,9 +1226,8 @@ changes below. Tag: `v0.1.0-beta.1`.
       cert issuance, `.ovpn` profile generation and an end-to-end VPN connect
       flow (TLS + user/pass auth, virtual IP allocation, DNS override + upstream
       resolution through the tunnel, default-deny firewall enforcement, session
-      cleanup on disconnect). Findings recorded in `docs/test-findings.md`
-      (§2.13 demo certs without backing PKI files, §2.14 do not run a client on
-      the server host).
+      cleanup on disconnect). Findings covered demo certs without backing PKI files
+      and the operational rule against running a client on the server host.
 - [x] **6.4 README/docs finalization** — `docs/architecture.md` (design,
       openvpn integration, PKI/firewall model) and `docs/access-rules.md`
       (rule-engine semantics, iptables mapping, worked examples) added; README
@@ -2040,7 +2038,7 @@ Second tagged milestone (SemVer pre-release). Includes everything from
 - Phase 3 verified via unit tests: rule resolution (global/group/user, disabled
   rules), iptables rendering (per-client chain + teardown), certificate issue/
   reuse/revoke, and all four profile types + token use consumption.
-- Live E2E bugfix sweep (`docs/test-findings.md` 2.1–2.7): GENERIC daemons no
+- Live E2E bugfix sweep: GENERIC daemons no
   longer emit the removed `client-cert-not-required` option; the entrypoint
   config watcher survives failing daemons; the container healthcheck compares
   configs to live pidfiles per daemon; profile-token create without `userId`
@@ -2054,8 +2052,7 @@ Second tagged milestone (SemVer pre-release). Includes everything from
   `/api/admin/connection-logs` → `[]`; `/ws/status` handshake returns 101 with
   an admin token and 401 with a bad token; backend suite green (181 tests,
   spotless clean).
-- Live E2E round-2 minor sweep (SSH ops on `65.21.108.250`, `docs/test-findings.md`
-  2.8–2.12): legacy `not-a-cidr:443` access rule purged via admin API (grid clean);
+- Live E2E round-2 minor sweep (SSH ops on `65.21.108.250`): legacy `not-a-cidr:443` access rule purged via admin API (grid clean);
   one stale "Active" session row (`disconnected_at IS NULL`, client gone from live
   `status 3`) found and closed — confirming finding 2.8; `jq` installed on the host;
   stale test artifacts in `/root` (12 log/diff files) removed; deploy scripts
@@ -2083,7 +2080,7 @@ Second tagged milestone (SemVer pre-release). Includes everything from
   the touched monitor/API/controller files. Covered by new tab-separated parser
   tests in `MgmtStatusTest` and `MgmtClientTest`; backend + frontend suites
   green, lint clean.
-- Frontend robustness sweep (`docs/test-findings.md` 2.9–2.11): background polls
+- Frontend robustness sweep: background polls
   no longer burst 401s across the access-token expiry boundary — `api.ts` decodes
   the JWT `exp` claim and schedules a silent refresh at 80% TTL (re-arming after
   each rotation; the 401 retry stays as a shared-in-flight safety net), verified

@@ -26,7 +26,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Domain-based control via dnsmasq (advanced) — → M4 (4.2)
 - [x] DNS overrides (internal hostnames served by dnsmasq, global + per-user/group scope) — → M4 (4.7)
 
-**P0.5 — Bugfix sweep (live E2E findings, `docs/test-findings.md`)**
+**P0.5 — Bugfix sweep (live E2E findings)**
 - [x] 2.1 CRIT — drop removed `client-cert-not-required` from config generator; GENERIC daemons use `verify-client-cert none`
 - [x] 2.2 CRIT — entrypoint config watcher survives a failing daemon (no `set -e` death; auto-recovery verified)
 - [x] 2.3 HIGH — per-daemon healthcheck compares configs ↔ live pidfiles (`/proc/<pid>/cmdline`)
@@ -35,7 +35,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] 2.6 LOW — MFA challenge tokens are single-use (redeemed `jti` set, TTL-pruned)
 - [x] 2.7 LOW — access rule `dstCidr` validated as CIDR (was storing `not-a-cidr`)
 
-**P0.5 — Minor follow-up sweep (live E2E round 2, `docs/test-findings.md` 2.8–2.12)**
+**P0.5 — Minor follow-up sweep (live E2E round 2)**
 > Separate work item for the minor findings from the round-2 live E2E pass. Everything
 > here is polish/robustness — no core flow is broken (the CRIT/HIGH/MED of round 1 are
 > fixed and verified above).
@@ -52,7 +52,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] 2.12 LOW — purge legacy `not-a-cidr:443` access rule from the staging DB; regression:
       re-create → 400 (finding 2.7 holds)
 
-**P0.5 — Follow-up sweep (M6 fresh-install E2E, `docs/test-findings.md` 2.13–2.14)**
+**P0.5 — Follow-up sweep (M6 fresh-install E2E)**
 - [x] 2.13 MED — demo-seeded cert rows have no backing PKI files: profile download for a
       demo user returns `pki_missing`; either issue the real cert on demand or return a
       clearer demo-capped error. Fix: `CertService.ensureUserCert` issues the real
@@ -87,7 +87,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Tests: backend (PortalAccountService, OvpnGenerator/ProfileService) +
       frontend (UsersPage MFA dialog, AccountPage) — run via SSH on production
       checkout: backend 213 green (spotlessCheck clean), frontend 76 green
-- [x] Docs: RELEASE_NOTES.md entry, docs/test-plan.md MFA E2E item
+- [x] Docs: RELEASE_NOTES.md entry
 - [x] MFA-on-connect flow: server uses the auth-pending flow
       (`auth-gen-token` + `client-crresponse`); `verify-user-pass.sh` writes a
       crtext auth-pending file and exits 2 when the account requires MFA,
@@ -120,7 +120,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
       (MfaEnrollPage, LoginPage redirect, AccountPage policy state) — `make test` green
 
 **P1.5 — Status / Settings / Dashboard phase (live E2E finding 2.5)** — DONE
-> Scoped from live E2E testing (`docs/test-findings.md` §2.5): the frontend defined
+> Scoped from live E2E testing: the frontend defined
 > `/admin/status`, `/admin/settings`, `/admin/dashboard` but no backend controller existed.
 > Instead of removing the dead endpoints, implement them as a dedicated phase.
 - [x] `GET /api/admin/status` — `ServerStatusDto`: brand/version, per-daemon
@@ -149,7 +149,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Audit log entity + UI; syslog integration; `connection_logs` retention
   (Flyway V8/V9, `/api/admin/audit-logs` with pagination + filters)
 
-**M4 — v0.1.0-alpha.8 — Automation & Advanced Access** (detail: `docs/ROADMAP.md` M4)
+**M4 — v0.1.0-alpha.8 — Automation & Advanced Access**
 - [x] Post-auth Python script hook support (Phase 2.4/3.6)
 - [x] Domain-based control via dnsmasq (Phase 3.2, advanced)
 - [x] DNS overrides: admin-defined hostname→IPv4 records served by dnsmasq with
@@ -173,19 +173,19 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Frontend — Certificates "Sync with PKI" button; Users page delete dialog with cleanup checkboxes (single + bulk)
 - [x] alpha.12 release — tag + `RELEASE_NOTES.md` entry
 
-**M5 — v0.1.0-alpha.9 — Multi-node & Ops** (detail: `docs/ROADMAP.md` M5)
+**M5 — v0.1.0-alpha.9 — Multi-node & Ops**
 - [x] `openvpn_nodes` registry + node-aware status/kill/monitoring routing (Phase 4.6)
 - [x] Backend `agent` Spring profile (Phase 4.6)
 - [x] PostgreSQL docker profile validation (Phase 4.7)
 
-**M6 — v0.1.0-beta.1 — Release Hardening** (detail: `docs/ROADMAP.md` M6)
+**M6 — v0.1.0-beta.1 — Release Hardening**
 - [x] Demo/seed mode (Phase 4.7)
 - [x] CI docker build job (Phase 4.7)
 - [x] Fresh-install E2E test pass (Phase 4.7)
 - [x] README/docs finalization (Phase 4.7)
 - [x] Cross-cutting sweep (Phase 4.7)
 
-**M7 — Node & internal security hardening** (detail: `docs/ROADMAP.md` M7)
+**M7 — Node & internal security hardening**
 - [x] Mandatory management-interface password (per-daemon `.mgmt-pass` files, `MgmtHandshake`, fail-closed `MgmtClientManager`, startup check)
 - [x] mTLS transport for node agents (internal CA/keystore bootstrap, 9443 connector, per-node agent certs via `/agent-cert`)
 - [x] Mandatory internal token + fail-fast startup (`InternalTokenFilter`, `SecurityBootstrapCheck`, `NodeSecurityCheck`)
@@ -265,7 +265,7 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] Frontend: roles/routing/nav, Users page managed-groups picker + "Manages" column,
       Groups page root-group guards, new Connection Logs page, ApiTokens ADMIN-only
 - [x] Tests: backend 599 green, frontend 147 green; docs (architecture, README,
-      AGENTS, test-plan, api.md, RELEASE_NOTES) updated
+      AGENTS, api.md, RELEASE_NOTES) updated
 
 ---
 
@@ -450,10 +450,6 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 
 ## Refactoring & Quality Improvement (v0.2.0-alpha.1)
 
-> Detailed plan with per-task tracking: `docs/refactor_milestone.md`.
-> Phases A–G covering backend decomposition, security hardening, frontend
-> architecture migration, dependency cleanup, test coverage, CI/CD, and docs.
-
 - [x] Phase A — Backend god class decomposition (CcdService, UserAdminService, DaemonService, InternalController)
 - [x] Phase B — Backend security & quality (naming, Argon2id, CORS, rate-limit, docs)
 - [x] Phase C — Frontend feature-folder migration + page decomposition
@@ -493,4 +489,5 @@ Legend: `[ ]` = pending, `[x]` = done, `[~]` = partial.
 - [x] File-only backup archives + documented `pg_dump`/`pg_restore` runbook
 - [x] Spring Boot 4.2.0 (modular starters, springdoc 3.2.1, Testcontainers 2.0.5)
 - [x] Frontend majors: React 19, MUI 7/MUI X 8, Vite 7, TypeScript 5.9, ESLint 9
-- [x] `v0.2.0` release notes prepared (no tag created in this working tree)
+- [x] `v0.2.0` release notes prepared (no `v0.2.0` tag created)
+- [x] Documentation set trimmed: stale roadmap/refactor/test docs removed; current-facing docs synced

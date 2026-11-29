@@ -1,6 +1,6 @@
 # PassageVPN: Brand Identity Package v1.0
 
-PassageVPN is a self-hosted OpenVPN management panel (Apache License 2.0). It covers the day-to-day work of an access-server-style console — users and groups, certificates, connection profiles, access rules and live sessions — on a server you run yourself. This package contains the complete visual identity, built on **The Cut** direction selected on 28 November 2026. The three exploratory directions are archived in `directions/`.
+PassageVPN is a self-hosted OpenVPN management panel (Apache License 2.0). It covers the day-to-day work of an access-server-style console — users and groups, certificates, connection profiles, access rules and live sessions — on a server you run yourself. This package contains the complete visual identity, built on **The Cut** direction selected on 28 November 2026.
 
 The official identity is the only brand: the panel uses this name, palette, typography and logo without operator overrides.
 
@@ -16,8 +16,7 @@ The official identity is the only brand: the panel uses this name, palette, typo
 | `GUIDELINES.md`, `guidelines.png` | Clear space, minimum sizes, color proportions, light and dark use, don'ts |
 | `preview.png` | One-page overview of the package |
 | `social/` | `github-social-preview.png` (1280×640, dark, default) and `github-social-preview-light.png`. Important content sits inside a 96 px safe inset. |
-| `directions/` | Archive of the three Step 1 directions |
-| `src/` | Build scripts. `src/build.sh` regenerates everything except `directions/`. `src/checks/` holds the 16/32/48 legibility sheet and a button-token proof. |
+| `src/` | Build scripts. `src/build.sh` regenerates the generated assets and previews. `src/checks/` holds the 16/32/48 legibility sheet and a button-token proof. |
 
 ## Integrating into the dashboard or website
 

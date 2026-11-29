@@ -75,14 +75,14 @@ make test                   # backend + frontend tests — must be green
 
 ```
 passage-vpn/
-├── backend/               # Java 25 / Spring Boot 3.5 (Gradle Kotlin DSL)
+├── backend/               # Java 25 / Spring Boot 4.2 (Gradle Kotlin DSL)
 │   └── src/main/java/com/passagevpn/
 │       ├── api/           # REST controllers + DTOs (never leak entities)
 │       ├── auth/          # JWT, MFA, password auth
 │       ├── security/      # RBAC, filters
 │       ├── config/        # Spring config classes
 │       └── ...            # domain modules (user, pki, access, monitor, etc.)
-├── frontend/              # React 18 + TypeScript + MUI v6 + Vite
+├── frontend/              # React 19 + TypeScript + MUI v7 + Vite
 │   └── src/features/      # feature-folder structure
 ├── openvpn/               # OpenVPN container image + scripts
 ├── docs/                  # architecture, API reference, access rules
@@ -140,7 +140,7 @@ Examples:
 - **Feature folders**: Components live under `src/features/<feature>/`
 - **State management**: Server state via TanStack Query; local state via React
 - **Forms**: React Hook Form + Zod validation
-- **UI**: MUI v6 components; dark mode is the default theme
+- **UI**: MUI v7 components; dark mode is the default theme
 - **User-facing strings**: English only
 
 ### 4. Testing requirements
@@ -156,7 +156,7 @@ Examples:
 - New backend logic has unit tests
 - New frontend components/hooks have tests
 - Backend coverage ≥ 80% instruction (enforced by JaCoCo)
-- Frontend coverage ≥ 90% statements / 80% branches / 90% functions
+- Frontend coverage: statements ≥ 70% / branches ≥ 63% / lines ≥ 73% (enforced by Vitest coverage in CI)
 
 ### 5. Documentation
 

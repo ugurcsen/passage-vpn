@@ -2,7 +2,7 @@
 
 All runtime configuration is passed to the services via environment variables
 prefixed with `PASSAGE_`. The backend binds them through Spring relaxed binding into
-the `passage.*` property tree (`config/OpnlProperties`, `config/AgentProperties`),
+the `passage.*` property tree (`config/PassageProperties`, `config/AgentProperties`),
 so each variable maps to a `application*.yml` entry like
 `PASSAGE_DATA_DIR` → `passage.data-dir`.
 
