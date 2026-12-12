@@ -69,7 +69,7 @@ dependencies {
 
     // Utilities
     implementation("org.apache.commons:commons-lang3")
-    implementation("commons-io:commons-io:2.18.0")
+    implementation("commons-io:commons-io:2.22.0")
 
     // Lombok
     compileOnly("org.projectlombok:lombok")
