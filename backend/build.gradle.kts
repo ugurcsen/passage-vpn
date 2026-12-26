@@ -65,7 +65,7 @@ dependencies {
     implementation("org.bouncycastle:bcpkix-jdk18on:1.87")
 
     // API documentation
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 
     // Utilities
     implementation("org.apache.commons:commons-lang3")
